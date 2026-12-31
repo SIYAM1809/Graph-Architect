@@ -14,6 +14,8 @@ npm run dev
 
 Start on [the homepage](http://localhost:3000). Use the sun or moon to switch between the dark studio and light drafting table. The workspace and canvas share this preference in the same browser. Move the pointer across the shop to tilt the view, or choose **Explode** to separate the layers.
 
+Scroll down or choose **Scroll to explore** to bring the project introduction over the diagram. **Back to simulation** returns to the same shop state. Short screens and reduced-motion users get a stacked layout.
+
 Moving pulses show the direction of calls in the sample shop. Choose **Cut Orders** to trace potential failures in reverse or select any component. **Restore** resets the simulation. Pause motion with the diagram control or enable reduced motion on your device. The illustration uses sample data and does not monitor live traffic.
 
 Scroll down to compare the **Online shop** and **Web app** proposals. The preview runs the same offline templates used in the editor. It makes no model requests and leaves your canvas untouched.
