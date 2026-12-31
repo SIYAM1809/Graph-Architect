@@ -1,14 +1,13 @@
 'use client';
+import ThemeSwitch, { useLight } from '../ThemeSwitch';
 import Link from 'next/link';
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import {
   Download,
   Play,
   Share2,
   Bookmark,
   PanelLeft,
-  Sun,
-  Moon,
   Plus,
   LayoutGrid,
   Workflow,
@@ -30,20 +29,12 @@ export default function CanvasHeader({ canvasId }: { canvasId?: string }) {
     !!canvasId && !['Connected', 'Conflict · recheck edits'].includes(status);
   const paused = waiting || role === 'viewer';
   const [compact, toggle] = useState(false);
-  const [light, setLight] = useState(false);
+  const light = useLight();
   const [message, setMessage] = useState('');
   const [starter, setStarter] = useState('');
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const copilot = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      try {
-        setLight(localStorage.getItem('ga.theme') === 'light');
-      } catch {}
-    }, 0);
-    return () => clearTimeout(timer);
-  }, []);
   function template(request: string) {
     setStarter(request);
     copilot.current?.click();
@@ -81,17 +72,7 @@ export default function CanvasHeader({ canvasId }: { canvasId?: string }) {
           </span>
         </div>
         <div className="bar-section actions">
-          <button
-            aria-label={light ? 'Dark mode' : 'Light mode'}
-            onClick={() => {
-              setLight(!light);
-              try {
-                localStorage.setItem('ga.theme', light ? 'dark' : 'light');
-              } catch {}
-            }}
-          >
-            {light ? <Moon size={17} /> : <Sun size={17} />}
-          </button>
+          <ThemeSwitch />
           {canvasId && (
             <>
               {role === 'owner' && <Manage id={canvasId} />}

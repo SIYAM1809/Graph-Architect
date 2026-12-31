@@ -1,3 +1,4 @@
+import ThemeSwitch from './ThemeSwitch';
 import Link from 'next/link';
 import { ArrowUpRight, LayoutGrid } from 'lucide-react';
 export function Brand() {
@@ -29,8 +30,9 @@ export default function Navbar() {
         >
           Guide <ArrowUpRight size={15} />
         </a>
-        <Link href="/workspace" className="action">
-          <LayoutGrid size={16} /> Workspace
+        <ThemeSwitch />
+        <Link href="/workspace" aria-label="Workspace" className="action">
+          <LayoutGrid size={16} /> <span>Workspace</span>
         </Link>
       </div>
     </nav>
