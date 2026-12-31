@@ -5,8 +5,8 @@ export function apiOrigin() {
   );
 }
 export async function account<T>(path: string, data?: object): Promise<T> {
-  const response = await fetch(apiOrigin() + '/account/' + path, {
-    credentials: 'include',
+  const response = await fetch('/account/' + path, {
+    credentials: 'same-origin',
     cache: 'no-store',
     method: data ? 'POST' : 'GET',
     headers: data ? { 'Content-Type': 'application/json' } : {},

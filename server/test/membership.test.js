@@ -73,14 +73,25 @@ test(
       ]);
       assert.deepEqual(attempts.map((r) => r.status).sort(), [200, 404]);
     }
-    async function join(cookie) {
+    const getTicket = async (cookie) => {
+      const response = await fetch(url + '/account/socket-ticket', {
+        method: 'POST',
+        headers: { cookie, origin, 'content-type': 'application/json' },
+        body: JSON.stringify({ canvasId: id }),
+      });
+      assert.equal(response.status, 200);
+      return (await response.json()).ticket;
+    };
+    assert.equal(await getTicket(''), null);
+    async function join(cookie, ticket, canvas = id) {
       const s = connect(url, { extraHeaders: { cookie }, forceNew: true });
       clients.push(s);
       return new Promise((resolve, reject) => {
         s.once('connect_error', reject);
         s.on('canvas-state', (state) => resolve([s, state]));
         s.on('access-denied', () => reject(Error('denied')));
-        s.emit('join-canvas', id);
+        if (ticket === undefined) s.emit('join-canvas', canvas);
+        else s.emit('join-canvas', canvas, ticket);
       });
     }
     const pending = await (
@@ -93,7 +104,12 @@ test(
       404,
     );
     const [reader] = await join(viewer);
-    const [writer] = await join(editor);
+    const ticket = await getTicket(editor);
+    assert.match(ticket, /^[\w-]{43}$/);
+    await assert.rejects(join('', ticket, 'different'), /denied/);
+    const [writer, initial] = await join('', ticket);
+    assert.equal(initial.role, 'editor');
+    await assert.rejects(join('', ticket), /denied/);
     const update = {
       nodes: [
         {
@@ -126,13 +142,11 @@ test(
     );
     const v = (await Canvas.findOne({ canvasId: id })).versions[0].id;
     assert.equal(
-      await writer
-        .timeout(4000)
-        .emitWithAck('code-change', {
-          baseRevision: 1,
-          nodeId: 'v',
-          code: 'updated',
-        }),
+      await writer.timeout(4000).emitWithAck('code-change', {
+        baseRevision: 1,
+        nodeId: 'v',
+        code: 'updated',
+      }),
       true,
     );
     assert.equal(
@@ -162,5 +176,12 @@ test(
       false,
     );
     await assert.rejects(join(editor), /denied/);
+    const stale = await getTicket(owner);
+    const logout = await fetch(url + '/account/logout', {
+      method: 'POST',
+      headers: { cookie: owner, origin },
+    });
+    assert.equal(logout.status, 200);
+    await assert.rejects(join('', stale), /denied/);
   },
 );
