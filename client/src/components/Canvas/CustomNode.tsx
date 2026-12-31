@@ -13,6 +13,7 @@ export default function CustomNode({
   selected,
 }: NodeProps) {
   const [isEditing, setIsEditing] = useState(false);
+  const readOnly = useCanvasStore((s) => s.role === 'viewer');
   const updateNodeCode = useCanvasStore((state) => state.updateNodeCode);
 
   const onDoubleClick = () => {
@@ -21,7 +22,7 @@ export default function CustomNode({
 
   const handleEditorChange = useCallback(
     (value: string | undefined) => {
-      if (value !== undefined) {
+      if (!readOnly && value !== undefined) {
         updateNodeCode(id, value);
         window.dispatchEvent(
           new CustomEvent('code-change-sync', {
@@ -30,7 +31,7 @@ export default function CustomNode({
         );
       }
     },
-    [id, updateNodeCode],
+    [id, updateNodeCode, readOnly],
   );
 
   const getLanguage = (label: string) => {
@@ -99,6 +100,7 @@ export default function CustomNode({
               value={data.code ?? ''}
               onChange={handleEditorChange}
               options={{
+                readOnly,
                 minimap: { enabled: false },
                 fontSize: 13,
                 wordWrap: 'on',

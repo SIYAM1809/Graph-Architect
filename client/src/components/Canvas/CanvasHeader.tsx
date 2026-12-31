@@ -15,6 +15,7 @@ import {
   ShoppingBag,
 } from 'lucide-react';
 import { Brand } from '../Navbar';
+import Manage from './Manage';
 import Review from './Review';
 import Copilot from './Copilot';
 import DiagramCanvas from './DiagramCanvas';
@@ -24,9 +25,10 @@ import { generateProjectZip } from '../../utils/exportProject';
 import { bookmarks, saveBookmarks } from '../../utils/workspaces';
 
 export default function CanvasHeader({ canvasId }: { canvasId?: string }) {
-  const { nodes, edges, status } = useCanvasStore();
-  const paused =
+  const { nodes, edges, status, role, title } = useCanvasStore();
+  const waiting =
     !!canvasId && !['Connected', 'Conflict · recheck edits'].includes(status);
+  const paused = waiting || role === 'viewer';
   const [compact, toggle] = useState(false);
   const [light, setLight] = useState(false);
   const [message, setMessage] = useState('');
@@ -73,6 +75,8 @@ export default function CanvasHeader({ canvasId }: { canvasId?: string }) {
             <LayoutGrid size={17} />
           </Link>
           <span role="status" className="connection">
+            {title && title + ' · '}
+            {role && role + ' · '}
             {status}
           </span>
         </div>
@@ -90,20 +94,19 @@ export default function CanvasHeader({ canvasId }: { canvasId?: string }) {
           </button>
           {canvasId && (
             <>
+              {role === 'owner' && <Manage id={canvasId} />}
               <button aria-label="Bookmark" title="Bookmark" onClick={bookmark}>
                 <Bookmark size={16} />
               </button>
               <button
-                title="Copy link · anyone with it can edit"
+                title="Copy project link"
                 aria-label="Share"
                 onClick={async () => {
                   try {
                     await navigator.clipboard.writeText(location.href);
-                    setMessage('Link copied. Anyone with it can edit.');
+                    setMessage('Link copied. Permissions still apply.');
                   } catch {
-                    setMessage(
-                      'Copy the URL from the address bar. Anyone with it can edit.',
-                    );
+                    setMessage('Copy the URL from the address bar.');
                   }
                 }}
               >
@@ -121,7 +124,7 @@ export default function CanvasHeader({ canvasId }: { canvasId?: string }) {
             <span>Simulate</span>
           </button>
           <button
-            disabled={paused}
+            disabled={waiting}
             title="Export"
             aria-label="Export"
             onClick={() => generateProjectZip(nodes, edges)}
@@ -129,7 +132,7 @@ export default function CanvasHeader({ canvasId }: { canvasId?: string }) {
             <Download size={16} />
             <span>Export</span>
           </button>
-          <Review />
+          {!waiting && <Review />}
           <Copilot
             paused={paused}
             trigger={copilot}
@@ -238,7 +241,7 @@ export default function CanvasHeader({ canvasId }: { canvasId?: string }) {
           }}
         >
           <h2>Bookmark canvas</h2>
-          <p>Anyone using this browser profile can open this link.</p>
+          <p>This link will be visible in this browser profile.</p>
           <input
             ref={input}
             required

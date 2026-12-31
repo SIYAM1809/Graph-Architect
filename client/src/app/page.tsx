@@ -32,13 +32,13 @@ export default function Home() {
               </Link>
               <button
                 className="action"
-                onClick={() => router.push('/canvas/' + crypto.randomUUID())}
+                onClick={() => router.push('/workspace')}
               >
                 Start new canvas
               </button>
             </div>
             <small>
-              Anyone with a shared canvas link can view and edit it.
+              Try the sample without signing in. New projects start private.
             </small>
           </div>
           <Blueprint />
@@ -58,7 +58,7 @@ export default function Home() {
             [
               Users,
               'Work together',
-              'Open a shared link to edit the same design in real time.',
+              'Invite editors and viewers to work on the same design.',
             ],
             [
               Download,

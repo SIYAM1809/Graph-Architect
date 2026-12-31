@@ -2,7 +2,8 @@
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowUpRight, Plus, Layers, BookmarkMinus } from 'lucide-react';
+import { ArrowUpRight, Layers, BookmarkMinus } from 'lucide-react';
+import Projects from '../../components/Projects';
 import Navbar from '../../components/Navbar';
 import {
   bookmarks,
@@ -29,20 +30,10 @@ export default function Workspace() {
     <div className="site">
       <Navbar />
       <main className="wrap library">
-        <p className="mono eyebrow">This browser</p>
+        <p className="mono eyebrow">Graph Architect</p>
         <h1>Workspace</h1>
-        <p>
-          Save canvas links here using Bookmark in the editor. Anyone with a
-          link can edit that canvas.
-        </p>
+        <Projects />
         <div className="flex flex-wrap gap-3 my-7">
-          <button
-            className="action primary"
-            onClick={() => router.push('/canvas/' + crypto.randomUUID())}
-          >
-            <Plus size={17} />
-            New canvas
-          </button>
           <Link href="/demo" className="action">
             Open sample <ArrowUpRight size={15} />
           </Link>
@@ -73,7 +64,7 @@ export default function Workspace() {
         </form>
         {error && <p role="alert">{error}</p>}
         <h2 className="font-semibold text-xl mb-4">
-          Bookmarks · {items.length}
+          Browser bookmarks · {items.length}
         </h2>
         {items.length === 0 && <p>No links saved yet.</p>}
         {items.map((b) => (
