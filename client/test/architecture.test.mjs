@@ -148,6 +148,18 @@ test(
       );
       child.once('exit', () => reject(Error('Generated server did not start')));
     });
+    assert.equal(
+      Object.keys(files).filter((n) => n.startsWith('check-')).length,
+      parts.length,
+    );
+    const check = spawn(process.execPath, ['check-c1.mjs'], {
+      cwd: folder,
+      env: { ...process.env, PORT: new URL(base).port },
+    });
+    let output = '';
+    check.stdout.on('data', (chunk) => (output += chunk));
+    assert.equal((await once(check, 'exit'))[0], 1);
+    assert.match(output, /503/);
     assert.equal((await fetch(base + '/components/c1')).status, 503);
     const post = (body) =>
       fetch(base + '/records/c4', {

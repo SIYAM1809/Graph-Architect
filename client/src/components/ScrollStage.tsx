@@ -149,11 +149,11 @@ export default function ScrollStage({ children }: { children: ReactNode }) {
             diagram into a working prototype.
           </p>
           <div className="pitch-links">
-            <Link className="action primary" href="/demo">
-              Try the sample <ArrowUpRight size={19} />
+            <Link className="action primary" href="/design">
+              Describe your idea <ArrowUpRight size={19} />
             </Link>
-            <Link className="action" href="/guide">
-              Read the guide
+            <Link className="action" href="/demo">
+              Try the sample
             </Link>
           </div>
           <button className="scroll-cue" onClick={() => reveal(false)}>

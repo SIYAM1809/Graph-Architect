@@ -25,8 +25,8 @@ export default function Navbar() {
     <nav className="site-nav wrap">
       <Brand />
       <div className="flex gap-6 items-center">
-        <Link className="quick-demo" href="/demo">
-          Try sample <ArrowUpRight size={15} />
+        <Link className="quick-demo" href="/design">
+          Start designing <ArrowUpRight size={15} />
         </Link>
         <Explore />
         <ThemeSwitch />

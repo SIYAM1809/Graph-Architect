@@ -1,7 +1,11 @@
 import { useRef, useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import useCanvasStore from '../../store/useCanvasStore';
-import { context, materialize } from '../../utils/plan';
+import {
+  context,
+  materialize,
+  starter as matchTemplate,
+} from '../../utils/plan';
 import { propose } from '../../utils/copilot';
 
 type Preview = Awaited<ReturnType<typeof propose>> & {
@@ -13,22 +17,21 @@ export default function Copilot({
   paused,
   trigger,
   starter,
-  clear,
 }: {
   paused: boolean;
   trigger: React.RefObject<HTMLButtonElement | null>;
-  starter: string;
-  clear: () => void;
+  starter: React.RefObject<string>;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const abort = useRef<AbortController | null>(null);
   const [custom, setRequest] = useState<string | null>(null);
-  const request = custom ?? starter;
+  const request = custom ?? '';
   const [choice, setMode] = useState('');
-  const mode = choice || (starter ? 'offline' : 'local');
+  const mode = choice || 'local';
   const [model, setModel] = useState('qwen2.5:3b');
   const [token, setToken] = useState('');
   const [preview, setPreview] = useState<Preview>();
+  const [refining, refine] = useState(false);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const graph = useCanvasStore();
@@ -51,6 +54,7 @@ export default function Copilot({
         controller.signal,
       );
       if (controller.signal.aborted) return;
+      refine(false);
       setPreview({
         ...result,
         base,
@@ -97,7 +101,24 @@ export default function Copilot({
         ref={trigger}
         disabled={paused}
         className="flex gap-2 items-center rounded-xl bg-indigo-500 px-4 py-2 font-semibold text-sm text-white disabled:opacity-40"
-        onClick={() => dialog.current?.showModal()}
+        onClick={() => {
+          const seed = starter.current;
+          setRequest(seed);
+          const plan = seed && matchTemplate(seed, graph);
+          if (plan) {
+            setMode('offline');
+            setRequest('');
+            setPreview({
+              plan,
+              provider: 'Offline template',
+              failed: [],
+              request: seed,
+              base: snapshot(),
+              names: context(graph).existing.map((n) => n.name),
+            });
+          }
+          dialog.current?.showModal();
+        }}
       >
         <Sparkles size={16} />
         Copilot
@@ -112,9 +133,10 @@ export default function Copilot({
         onClose={() => {
           abort.current?.abort();
           setBusy('');
+          refine(false);
           setToken('');
           setMode('');
-          clear();
+
           setPreview(undefined);
           setRequest(null);
           setError('');
@@ -135,6 +157,7 @@ export default function Copilot({
             if (!busy && request.trim()) generate();
           }}
           className="space-y-3"
+          hidden={!!preview && !refining}
         >
           <textarea
             aria-label="Design request"
@@ -155,6 +178,8 @@ export default function Copilot({
             {[
               'Online shop with live order tracking',
               'Three-tier web app',
+              'Food delivery',
+              'Appointment booking',
               ...(graph.nodes.some((n) =>
                 ['API', 'Server'].includes(n.data.label),
               )
@@ -270,6 +295,19 @@ export default function Copilot({
             </div>
             <p>{preview.plan.rationale}</p>
             <p className="text-amber-200">{preview.plan.risk}</p>
+            {!refining && (
+              <button
+                className="block underline"
+                disabled={!!busy}
+                onClick={() => {
+                  refine(true);
+                  setRequest(preview.request);
+                  dialog.current?.scrollTo(0, 0);
+                }}
+              >
+                Change request or model
+              </button>
+            )}
             {stale && (
               <p role="alert">Canvas changed. Generate a fresh preview.</p>
             )}

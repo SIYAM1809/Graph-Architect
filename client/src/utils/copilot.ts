@@ -70,7 +70,7 @@ export async function propose(
   const plan = starter(request, graph);
   if (!plan)
     throw Error(
-      'No valid proposal. Check your model settings or try a shop, web app, cache or queue example.',
+      'No valid proposal. Check your model settings or try a shop, delivery, booking, web app, cache or queue example.',
     );
   return { plan, provider: 'Offline template', failed };
 }

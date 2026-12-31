@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useCallback } from 'react';
+import { Advanced } from './Journey';
+import React, { useState, useCallback, useContext } from 'react';
 import { Handle, Position, NodeProps } from 'reactflow';
 import { parts } from './palette';
 import Editor from '@monaco-editor/react';
@@ -12,12 +13,14 @@ export default function CustomNode({
   isConnectable,
   selected,
 }: NodeProps) {
-  const [isEditing, setIsEditing] = useState(false);
+  const advanced = useContext(Advanced);
+  const [editing, setIsEditing] = useState(false);
+  const isEditing = advanced && editing;
   const readOnly = useCanvasStore((s) => s.role === 'viewer');
   const updateNodeCode = useCanvasStore((state) => state.updateNodeCode);
 
   const onDoubleClick = () => {
-    setIsEditing(true);
+    if (advanced) setIsEditing(true);
   };
 
   const handleEditorChange = useCallback(
@@ -67,7 +70,7 @@ export default function CustomNode({
           <small>{data.label}</small>
           <strong>{data.name || data.label}</strong>
         </div>
-        {!isEditing && (
+        {advanced && !isEditing && (
           <button
             className="nodrag"
             aria-label={'Edit code for ' + (data.name || data.label)}
@@ -110,9 +113,19 @@ export default function CustomNode({
           </div>
         ) : (
           <div className="snippet">
-            {data.code
-              ? `${data.code.substring(0, 35)}`
-              : data.technology || 'Add code'}
+            {!advanced
+              ? data.technology ||
+                (
+                  {
+                    Client: 'User interface',
+                    API: 'Handles requests',
+                    Server: 'Runs business logic',
+                    Database: 'Stores records',
+                  } as Record<string, string>
+                )[data.label]
+              : data.code
+                ? `${data.code.substring(0, 35)}`
+                : data.technology || 'Add code'}
           </div>
         )}
       </div>
