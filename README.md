@@ -12,6 +12,8 @@ npm ci
 npm run dev
 ```
 
+Start on [the homepage](http://localhost:3000). Moving blue pulses show the direction of calls in the sample shop. Choose **Cut Orders** to trace potential failures in reverse or select any component. **Restore** resets the simulation. Pause motion with the diagram control or enable reduced motion on your device. The illustration uses sample data and does not monitor live traffic.
+
 Open [the demo](http://localhost:3000/demo). No database, account or AI key is needed. Changes in this workspace reset on reload.
 
 1. Choose **Review impact**. With Orders unavailable, Checkout and Inventory depend on it directly. Storefront depends on both and appears once.
@@ -40,7 +42,7 @@ Callers that require c4 should return HTTP 503. After stopping the server, run `
 
 ## Workspace and editor
 
-Open **Workspace** to create a canvas or paste a shared link from this same site. Choose **Bookmark** in a shared canvas to save a named link on this browser. Removing a bookmark leaves server data unchanged. Bookmarks are visible to anyone using this browser profile.
+Open **Workspace** to create a canvas or paste a shared link from this same site. Signed-in users can search project titles and filter by owner, editor or viewer. Choose **Bookmark** in a shared canvas to save a named link on this browser. Removing a bookmark leaves server data unchanged. Bookmarks are visible to anyone using this browser profile.
 
 Drag a component from the palette onto the canvas or tap it to add one. On small screens, scroll the palette sideways for the web app and online shop templates. These shortcuts open an offline Copilot draft. Use the sun or moon button to change the editor theme. The demo is temporary and has no share or bookmark controls.
 
@@ -89,6 +91,12 @@ Deploy the updated client and server together. Use one API process for this rele
 ## Optional local AI
 
 Start Ollama on the browser device with a local model installed, such as qwen2.5:3b. In Review impact, expand Optional AI failure tests and enter the installed model name. Clicking Suggest failure tests sends the text report to http://127.0.0.1:11434/api/generate. Names and connections are included, node code is excluded. Use a local model and a trusted browser origin. Browser or origin restrictions may block the call. The review works independently of Ollama.
+
+## Deployment checks
+
+- Build the Next.js frontend with the project root set to `client`. Use Node 24, `npm ci` and `npm run build`. Confirm the public API origin is set before building. Test the landing page and sample without signing in.
+- For shared projects, deploy `server` separately with `npm ci` and `npm start`, using the origins and credentials above. Confirm the host supports WebSocket connections and the production callbacks are registered.
+- Check `/api/health` on the API host for process availability. To check database connectivity and permissions, create a private test project, reload it and confirm a signed-out browser cannot open it. Test an invitation in a second account before sharing with users.
 
 ## Verification
 

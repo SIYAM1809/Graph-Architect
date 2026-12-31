@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
+import { Boxes, ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
 import { account, apiOrigin } from '../utils/account';
 
@@ -11,6 +12,13 @@ type Project = { id: string; title: string; role: string; visibility: string };
 export default function Projects() {
   const [profile, setProfile] = useState<Profile>();
   const [list, setList] = useState<Project[]>([]);
+  const [query, setQuery] = useState('');
+  const [role, setRole] = useState('');
+  const shown = list.filter(
+    (item) =>
+      (!role || item.role === role) &&
+      item.title.toLowerCase().includes(query.trim().toLowerCase()),
+  );
   const [invite, setInvite] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -152,14 +160,54 @@ export default function Projects() {
             </button>
           </form>
           <h2>My projects · {list.length}</h2>
-          {list.map((p) => (
-            <Link className="bookmark" href={'/canvas/' + p.id} key={p.id}>
-              <strong className="truncate">{p.title}</strong>
-              <span className="whitespace-nowrap">
-                {p.role} · {p.visibility}
-              </span>
-            </Link>
-          ))}
+          {list.length > 0 && (
+            <div className="filters">
+              <input
+                className="action"
+                type="search"
+                placeholder="Search projects"
+                aria-label="Search projects"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+              <select
+                className="action"
+                aria-label="Project role"
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
+              >
+                <option value="">All roles</option>
+                <option value="owner">Owner</option>
+                <option value="editor">Editor</option>
+                <option value="viewer">Viewer</option>
+              </select>
+            </div>
+          )}
+          {!shown.length && !error && (
+            <p role="status">
+              {list.length
+                ? 'No matching projects. Try another title or role.'
+                : 'Create your first project above or open the sample.'}
+            </p>
+          )}
+          <div className="project-grid">
+            {shown.map((p) => (
+              <Link
+                className="project-tile"
+                href={'/canvas/' + p.id}
+                key={p.id}
+              >
+                <div className="flex justify-between">
+                  <Boxes />
+                  <ArrowUpRight size={18} />
+                </div>
+                <strong className="truncate">{p.title}</strong>
+                <span className="whitespace-nowrap">
+                  {p.role} · {p.visibility}
+                </span>
+              </Link>
+            ))}
+          </div>
         </>
       )}
     </section>
