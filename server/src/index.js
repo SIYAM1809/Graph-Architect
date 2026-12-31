@@ -50,7 +50,7 @@ maybeEnableRedisAdapter().catch((e) => console.error('Failed to enable Redis ada
 
 // Basic API route
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'Dev-Sync Backend is running' });
+  res.json({ status: 'Graph Architect Backend is running' });
 });
 
 // Initialize Socket event handlers

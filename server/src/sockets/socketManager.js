@@ -1,3 +1,4 @@
+const appendPlan = require('./plan');
 const Canvas = require('../models/Canvas');
 
 module.exports = (io) => {
@@ -44,7 +45,8 @@ module.exports = (io) => {
 
     state.persistTimer = setTimeout(async () => {
       state.persistTimer = null;
-      if (!state.dirty) return;
+      if (!state.dirty || state.saving) return;
+      state.saving = true;
 
       const payload = {
         revision: state.revision,
@@ -53,14 +55,20 @@ module.exports = (io) => {
       };
 
       // Persist the latest snapshot (single write), not every mutation
-      await Canvas.updateOne(
-        { canvasId: state.canvasId },
-        { $set: payload },
-        { upsert: true }
-      );
-
-      state.dirty = false;
-      state.firstDirtyAt = 0;
+      try {
+        await Canvas.updateOne(
+          { canvasId: state.canvasId },
+          { $set: payload },
+          { upsert: true }
+        );
+        state.dirty = state.revision !== payload.revision;
+      } catch {
+        console.error('Canvas snapshot failed. Retrying.');
+      } finally {
+        state.saving = false;
+        state.firstDirtyAt = 0;
+        if (state.dirty) schedulePersist(state);
+      }
     }, dueIn);
   };
 
@@ -79,6 +87,20 @@ module.exports = (io) => {
       
       // Notify others in room
       socket.to(canvasId).emit('user-joined', { userId: socket.id });
+    });
+
+    socket.on('apply-plan', (change, ack) => {
+      if (typeof ack !== 'function') return;
+      const state = canvasStateById.get(socket.canvasId);
+      if (!state || !appendPlan(state, change)) {
+        if (state) socket.emit('canvas-resync', {nodes: state.nodes, edges: state.edges, revision: state.revision});
+        return ack(false);
+      }
+      schedulePersist(state);
+      io.to(socket.canvasId).emit('plan-applied', {
+        nodes: state.nodes, edges: state.edges, revision: state.revision
+      });
+      ack(true);
     });
 
     // Handle cursor movement

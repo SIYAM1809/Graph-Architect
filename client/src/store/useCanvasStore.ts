@@ -15,10 +15,13 @@ import {
 
 export type NodeData = {
   label: string;
+  name?: string;
+  technology?: string;
   code: string;
 };
 
 export type CanvasState = {
+  status: string;
   nodes: Node<NodeData>[];
   edges: Edge[];
   cursors: Record<string, { x: number; y: number; color: string }>;
@@ -33,6 +36,7 @@ export type CanvasState = {
 };
 
 const useCanvasStore = create<CanvasState>((set, get) => ({
+  status: 'Connecting',
   nodes: [],
   edges: [],
   cursors: {},

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Users, Code2, Download } from 'lucide-react';
@@ -10,7 +11,7 @@ export default function Home() {
   const router = useRouter();
 
   const handleStartCanvas = () => {
-    const newCanvasId = Math.random().toString(36).substring(2, 9);
+    const newCanvasId = crypto.randomUUID();
     router.push(`/canvas/${newCanvasId}`);
   };
 
@@ -40,10 +41,10 @@ export default function Home() {
               Real-time collaboration enabled
             </div>
             <h1 className="text-6xl md:text-7xl font-extrabold tracking-tight mb-6">
-              Welcome to <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400">Dev-Sync</span>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400">Graph Architect</span>
             </h1>
             <p className="text-xl md:text-2xl text-slate-400 font-light max-w-2xl mx-auto leading-relaxed">
-              The collaborative living diagram editor. Design architecture and write code simultaneously.
+              Draw your system together. Trace what breaks when a service goes down and export the design with its code.
             </p>
           </motion.div>
           
@@ -57,9 +58,9 @@ export default function Home() {
             
             <div className="space-y-4">
               <h2 className="text-2xl font-semibold text-slate-200">
-                Ready to start syncing?
+                Start a design review
               </h2>
-              <p className="text-slate-400">Create a new workspace or join an existing one.</p>
+              <p className="text-slate-400">Create a canvas and share its link with your team.</p>
             </div>
 
             <div className="flex flex-col sm:flex-row justify-center gap-4">
@@ -75,9 +76,10 @@ export default function Home() {
                   </svg>
                 </span>
               </button>
+              <Link className="rounded-2xl border border-slate-600 px-6 py-4 font-semibold hover:bg-slate-800" href="/demo">Try sample design</Link>
             </div>
             <p className="text-sm text-slate-500 mt-4">
-              (Or paste a link shared by your teammate into your URL bar)
+              Anyone with the link can view and edit. Keep secrets out of the canvas.
             </p>
           </motion.div>
         </section>
@@ -87,7 +89,7 @@ export default function Home() {
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-bold text-slate-200 mb-4">Built for Engineering Teams</h2>
             <p className="text-slate-400 max-w-2xl mx-auto text-lg">
-              Everything you need to conceptualize, design, and bootstrap your microservice architecture in one place.
+              Map dependencies, review failure scenarios and hand off a design.
             </p>
           </div>
           
@@ -98,7 +100,7 @@ export default function Home() {
               </div>
               <h3 className="text-xl font-semibold text-slate-200 mb-3">Multiplayer Collaboration</h3>
               <p className="text-slate-400 leading-relaxed">
-                See your teammates' cursors in real-time. Design complex system topologies together without stepping on each other's toes.
+                Share a link to draw connections and see teammates&apos; cursors as they work.
               </p>
             </div>
             
@@ -118,7 +120,7 @@ export default function Home() {
               </div>
               <h3 className="text-xl font-semibold text-slate-200 mb-3">One-Click Export</h3>
               <p className="text-slate-400 leading-relaxed">
-                Stop re-writing boilerplate. Once your diagram is complete, instantly download a packaged ZIP file with all your synchronized code.
+                Download your diagram, node files and architecture review in a single ZIP.
               </p>
             </div>
           </div>
