@@ -46,6 +46,7 @@ export default function ScrollStage({ children }: { children: ReactNode }) {
     // Use the actual sticky travel so scrolling back or restoring a tab reverses the same transition.
     let frame = 0;
     let previous = -1;
+    let lastFade = -1;
     function paint() {
       frame = 0;
       const distance = root.offsetHeight - front.offsetHeight;
@@ -59,6 +60,21 @@ export default function ScrollStage({ children }: { children: ReactNode }) {
                 1.32,
             ),
           );
+      // Let the diagram settle into a still watermark as the reading sections enter.
+      const fade = media.matches
+        ? 0
+        : Math.min(
+            1,
+            Math.max(
+              0,
+              (-root.getBoundingClientRect().top - distance) /
+                front.offsetHeight,
+            ),
+          );
+      if (fade !== lastFade) {
+        front.style.setProperty('--fade', String(fade));
+        lastFade = fade;
+      }
       const progress = fraction * fraction * (3 - 2 * fraction);
       if (
         progress === previous &&
@@ -94,7 +110,7 @@ export default function ScrollStage({ children }: { children: ReactNode }) {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const top = window.scrollY + root.getBoundingClientRect().top;
     const offset = showText
-      ? getComputedStyle(scene.current!).position === 'absolute'
+      ? getComputedStyle(scene.current!).position === 'fixed'
         ? distance * 0.82
         : scene.current!.offsetHeight
       : 0;
@@ -105,25 +121,28 @@ export default function ScrollStage({ children }: { children: ReactNode }) {
   }
   return (
     <div className="track" ref={track}>
-      <div className="stage">
-        <div className="machine" ref={scene} tabIndex={-1}>
-          <div className="field" aria-hidden>
-            <Dial />
-          </div>
-          <div className="figure-index mono">
-            <b>Fig. 01</b> / Shop architecture
-          </div>
-          {children}
-          <button className="scroll-cue" onClick={() => reveal(true)}>
-            Scroll to explore <ArrowDown size={18} />
-          </button>
+      <div className="machine" ref={scene} tabIndex={-1}>
+        <div className="field" aria-hidden>
+          <Dial />
         </div>
+        <div className="figure-index mono">
+          <b>Fig. 01</b> / Shop architecture
+        </div>
+        {children}
+        <button className="scroll-cue" onClick={() => reveal(true)}>
+          Scroll to explore <ArrowDown size={18} />
+        </button>
+      </div>
+      <div className="stage">
         <div className="pitch" ref={copy} tabIndex={-1}>
           <div className="mono">Collaborative system design</div>
           <h1>
             Design systems.
             <br />
-            <em>See what breaks.</em>
+            <em>
+              See what breaks.
+              <span className="trace" aria-hidden="true" />
+            </em>
           </h1>
           <p>
             Map dependencies with your team, simulate an outage and turn your
@@ -133,8 +152,8 @@ export default function ScrollStage({ children }: { children: ReactNode }) {
             <Link className="action primary" href="/demo">
               Try the sample <ArrowUpRight size={19} />
             </Link>
-            <Link className="action" href="/workspace">
-              New project
+            <Link className="action" href="/guide">
+              Read the guide
             </Link>
           </div>
           <button className="scroll-cue" onClick={() => reveal(false)}>

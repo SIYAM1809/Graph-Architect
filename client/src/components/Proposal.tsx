@@ -1,7 +1,6 @@
 'use client';
 import { useInView } from 'framer-motion';
-import { useRef } from 'react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowRight, Sparkles, RotateCcw } from 'lucide-react';
 import Link from 'next/link';
 import { starter } from '../utils/plan';
@@ -17,7 +16,7 @@ export default function Proposal() {
   const [run, replay] = useState(0);
   const plan = starter(examples[choice], { nodes: [], edges: [] })!;
   return (
-    <section className="proposal" aria-label="Copilot example">
+    <section id="copilot" className="proposal" aria-label="Copilot example">
       <div>
         <div className="mono flex items-center gap-2">
           <Sparkles size={16} />
@@ -25,8 +24,9 @@ export default function Proposal() {
         </div>
         <h2>Start with a sentence.</h2>
         <p>
-          Describe your system. Review the proposed services, connections and
-          risks before you add anything to the canvas.
+          Compare two offline drafts here. In the editor, choose a template or
+          ask a configured model for a custom design. Review every connection
+          before adding it.
         </p>
         <div className="flex gap-2">
           {['Online shop', 'Web app'].map((name, i) => (

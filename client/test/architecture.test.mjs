@@ -14,6 +14,7 @@ import {
   schema,
 } from '../src/utils/analysis.ts';
 import { starterFiles } from '../src/utils/starter.ts';
+import { sampleGraph } from '../src/utils/shop.ts';
 import { checkFinding, panel } from '../src/utils/agents.ts';
 import {
   measure,
@@ -162,3 +163,19 @@ test(
     assert.equal(records[0].state, 'new');
   },
 );
+
+test('the shop tour and downloadable prototype use the same dependencies and budget', () => {
+  const graph = sampleGraph();
+  const shop = topology(graph);
+  const risk = failures(shop);
+  assert.equal(risk[0].part.name, 'Orders');
+  assert.equal(risk[0].direct, 2);
+  assert.equal(risk[0].affected.length, 3);
+  const estimate = budget(shop, { ...exampleRates, trafficGB: 1000 });
+  assert.equal(estimate.total, 115);
+  const files = starterFiles(shop, schema(shop, {}), estimate, risk);
+  assert.match(files['architecture.md'], /115\.00 per month/);
+  assert.deepEqual(JSON.parse(files['topology.json']).parts, shop);
+  graph.nodes[0].data.name = 'Edited';
+  assert.equal(sampleGraph().nodes[0].data.name, 'Storefront');
+});

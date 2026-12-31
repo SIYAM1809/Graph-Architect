@@ -20,6 +20,8 @@ Moving pulses show the direction of calls in the sample shop. Choose **Cut Order
 
 Scroll down to compare the **Online shop** and **Web app** proposals. The preview runs the same offline templates used in the editor. It makes no model requests and leaves your canvas untouched.
 
+Choose **Explore → Budget & prototype** to change the sample’s monthly traffic and download a local ZIP with that estimate. The shop uses the same four services as the editor demo. See the [guide](http://localhost:3000/guide) for prototype setup, workspace access and Copilot data flows.
+
 Open [the demo](http://localhost:3000/demo). No database, account or AI key is needed. Changes in this workspace reset on reload.
 
 1. Choose **Review impact**. With Orders unavailable, Checkout and Inventory depend on it directly. Storefront depends on both and appears once.

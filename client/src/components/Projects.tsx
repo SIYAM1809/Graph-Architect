@@ -84,6 +84,14 @@ export default function Projects() {
   return (
     <section className="projects">
       {error && <p role="alert">{error}</p>}
+      {!profile && error && (
+        <div className="flex flex-wrap items-center gap-4">
+          <button className="action" onClick={() => window.location.reload()}>
+            Retry connection
+          </button>
+          <Link href="/guide#teams">Workspace setup ↗</Link>
+        </div>
+      )}
       {invite && (
         <div className="invite">
           <strong>Project invitation</strong>
