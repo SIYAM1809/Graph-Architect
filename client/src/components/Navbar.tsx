@@ -1,3 +1,4 @@
+import Explore from './Explore';
 import ThemeSwitch from './ThemeSwitch';
 import Link from 'next/link';
 import { ArrowUpRight, LayoutGrid } from 'lucide-react';
@@ -24,12 +25,10 @@ export default function Navbar() {
     <nav className="site-nav wrap">
       <Brand />
       <div className="flex gap-6 items-center">
-        <a
-          className="hidden sm:flex items-center gap-1"
-          href="https://github.com/SIYAM1809/Graph-Architect#readme"
-        >
-          Guide <ArrowUpRight size={15} />
-        </a>
+        <Link className="quick-demo" href="/demo">
+          Try sample <ArrowUpRight size={15} />
+        </Link>
+        <Explore />
         <ThemeSwitch />
         <Link href="/workspace" aria-label="Workspace" className="action">
           <LayoutGrid size={16} /> <span>Workspace</span>

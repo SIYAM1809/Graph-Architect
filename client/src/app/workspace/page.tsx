@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowUpRight, Layers, BookmarkMinus } from 'lucide-react';
 import Projects from '../../components/Projects';
+import Footer from '../../components/Footer';
 import Navbar from '../../components/Navbar';
 import {
   bookmarks,
@@ -92,6 +93,7 @@ export default function Workspace() {
           </div>
         ))}
       </main>
+      <Footer />
     </div>
   );
 }

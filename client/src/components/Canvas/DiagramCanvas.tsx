@@ -17,6 +17,7 @@ import type { ReactFlowInstance } from 'reactflow';
 import type { materialize } from '../../utils/plan';
 import { createNode, parts } from './palette';
 import { apiOrigin } from '../../utils/account';
+import { sampleGraph } from '../../utils/shop';
 import CustomNode from './CustomNode';
 
 const nodeTypes = {
@@ -115,26 +116,9 @@ export default function DiagramCanvas({ canvasId }: DiagramCanvasProps) {
       status: 'Connecting',
     });
     if (!canvasId) {
-      const demo = [
-        ['Client', 'Storefront', 200, 0],
-        ['API', 'Checkout', 0, 200],
-        ['Server', 'Inventory', 400, 200],
-        ['Database', 'Orders', 200, 400],
-      ] as const;
       useCanvasStore.setState({
         status: 'Demo · changes reset on reload',
-        nodes: demo.map(([label, name, x, y]) => ({
-          id: name,
-          type: 'custom',
-          position: { x, y },
-          data: { label, name, code: '' },
-        })),
-        edges: [
-          ['Storefront', 'Checkout'],
-          ['Storefront', 'Inventory'],
-          ['Checkout', 'Orders'],
-          ['Inventory', 'Orders'],
-        ].map(([source, target]) => ({ id: source + target, source, target })),
+        ...sampleGraph(),
       });
       const play = () => {
         setIsPlaying(true);

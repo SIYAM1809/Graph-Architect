@@ -16,7 +16,7 @@ import ScrollStage from './ScrollStage';
 import Link from 'next/link';
 import { review } from '../utils/review';
 
-const parts = ['Storefront', 'Checkout', 'Inventory', 'Orders'];
+import { services as parts, routes, sampleGraph } from '../utils/shop';
 const icons = [PanelsTopLeft, CodeXml, Boxes, Database];
 const positions = [
   [175, 175],
@@ -24,17 +24,7 @@ const positions = [
   [465, 175],
   [465, 465],
 ];
-const routes = [
-  [0, 1],
-  [0, 2],
-  [1, 3],
-  [2, 3],
-];
-const nodes = parts.map((id) => ({ id, data: { label: id } }));
-const edges = routes.map(([source, target]) => ({
-  source: parts[source],
-  target: parts[target],
-}));
+const { nodes, edges } = sampleGraph();
 
 export default function Blueprint() {
   const [expanded, expand] = useState(false);
@@ -239,9 +229,22 @@ export default function Blueprint() {
           </div>
         </ScrollStage>
       </div>
-      <div className="walk wrap" id="walkthrough">
+      <div className="tour-intro wrap" id="walkthrough">
+        <div className="mono">01 / Dependency review</div>
+        <h2>
+          One database.
+          <br />
+          <em>Three services at risk.</em>
+        </h2>
+        <p>
+          Follow a purchase through the sample shop. Take the Orders database
+          offline to see which services depend on it, then test the same design
+          on your machine.
+        </p>
+      </div>
+      <div className="walk wrap">
         <div>
-          <span className="mono">01 / Baseline</span>
+          <span className="mono">A / Baseline</span>
           <h2>Follow a request</h2>
           <p>Storefront calls Checkout and Inventory. Both rely on Orders.</p>
           <button onClick={() => demonstrate('')}>
@@ -249,7 +252,7 @@ export default function Blueprint() {
           </button>
         </div>
         <div>
-          <span className="mono">02 / Outage</span>
+          <span className="mono">B / Outage</span>
           <h2>Take Orders offline</h2>
           <p>
             Watch the signal reverse. Two direct callers and one upstream
@@ -260,7 +263,7 @@ export default function Blueprint() {
           </button>
         </div>
         <div>
-          <span className="mono">03 / Prototype</span>
+          <span className="mono">C / Prototype</span>
           <h2>Run it locally</h2>
           <p>
             In the sample, choose Review impact → Build to download a Node.js

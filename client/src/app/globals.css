@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './landing.css';
+@import './product.css';
 :root {
   --blue: #314ef5;
 }
