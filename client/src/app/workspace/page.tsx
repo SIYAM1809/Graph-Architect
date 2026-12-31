@@ -31,13 +31,16 @@ export default function Workspace() {
       <Navbar />
       <main className="wrap library">
         <p className="mono eyebrow">Graph Architect</p>
-        <h1>Workspace</h1>
-        <Projects />
-        <div className="flex flex-wrap gap-3 my-7">
+        <div className="desk-head">
+          <h1>Workspace</h1>
           <Link href="/demo" className="action">
             Open sample <ArrowUpRight size={15} />
           </Link>
         </div>
+        <Projects />
+        <h2 className="font-semibold text-xl mt-9 mb-4">
+          Join a shared project
+        </h2>
         <form
           className="flex gap-2 flex-wrap mb-12"
           onSubmit={(e) => {
