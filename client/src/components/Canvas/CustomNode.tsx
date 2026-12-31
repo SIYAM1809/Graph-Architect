@@ -40,7 +40,7 @@ export default function CustomNode({ id, data, isConnectable, selected }: NodePr
 
   return (
     <div 
-      className={`text-slate-50 rounded-2xl min-w-[220px] overflow-hidden backdrop-blur-xl transition-all duration-300 ${
+      className={`text-slate-50 rounded-2xl min-w-[220px] ${isEditing ? '' : 'max-w-[310px]'} break-words overflow-hidden backdrop-blur-xl transition-all duration-300 ${
         selected 
           ? 'bg-slate-800/90 border-2 border-blue-500 shadow-[0_0_20px_rgba(59,130,246,0.3)] ring-4 ring-blue-500/20' 
           : 'bg-slate-900/70 border border-slate-700/50 shadow-xl hover:border-slate-600 hover:bg-slate-800/80'
@@ -79,7 +79,7 @@ export default function CustomNode({ id, data, isConnectable, selected }: NodePr
           </div>
         ) : (
           <div className="text-center font-mono opacity-80 bg-slate-950/30 w-full p-3 rounded-lg border border-slate-800/50">
-            {data.code ? `${data.code.substring(0, 40)}...` : 'Double click to edit code'}
+            {data.code ? `${data.code.substring(0, 40)}...` : data.technology || 'Double click to edit code'}
           </div>
         )}
       </div>

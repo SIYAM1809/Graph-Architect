@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import Review from './Review';
+import Copilot from './Copilot';
 import useCanvasStore from '../../store/useCanvasStore';
 import { Download, Play, Plus } from 'lucide-react';
 import { generateProjectZip } from '../../utils/exportProject';
@@ -71,6 +72,7 @@ export default function CanvasHeader({ canvasId }: { canvasId?: string }) {
           <Download size={16} /> Export
         </button>
         <Review />
+        <Copilot paused={!!paused} />
       </div>
     </header>
   );

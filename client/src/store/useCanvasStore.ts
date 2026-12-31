@@ -16,6 +16,7 @@ import {
 export type NodeData = {
   label: string;
   name?: string;
+  technology?: string;
   code: string;
 };
 
