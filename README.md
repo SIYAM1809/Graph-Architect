@@ -12,7 +12,11 @@ npm ci
 npm run dev
 ```
 
-Start on [the homepage](http://localhost:3000). Moving blue pulses show the direction of calls in the sample shop. Choose **Cut Orders** to trace potential failures in reverse or select any component. **Restore** resets the simulation. Pause motion with the diagram control or enable reduced motion on your device. The illustration uses sample data and does not monitor live traffic.
+Start on [the homepage](http://localhost:3000). Use the sun or moon to switch between the dark studio and light drafting table. The workspace and canvas share this preference in the same browser. Move the pointer across the shop to tilt the view, or choose **Explode** to separate the layers.
+
+Moving pulses show the direction of calls in the sample shop. Choose **Cut Orders** to trace potential failures in reverse or select any component. **Restore** resets the simulation. Pause motion with the diagram control or enable reduced motion on your device. The illustration uses sample data and does not monitor live traffic.
+
+Scroll down to compare the **Online shop** and **Web app** proposals. The preview runs the same offline templates used in the editor. It makes no model requests and leaves your canvas untouched.
 
 Open [the demo](http://localhost:3000/demo). No database, account or AI key is needed. Changes in this workspace reset on reload.
 
