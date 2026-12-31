@@ -1,9 +1,10 @@
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
-import { Node } from 'reactflow';
+import { review } from './review';
+import type { Node, Edge } from 'reactflow';
 import { NodeData } from '../store/useCanvasStore';
 
-export const generateProjectZip = async (nodes: Node<NodeData>[]) => {
+export const generateProjectZip = async (nodes: Node<NodeData>[], edges: Edge[]) => {
   const zip = new JSZip();
 
   // Create folder structure
@@ -17,7 +18,7 @@ export const generateProjectZip = async (nodes: Node<NodeData>[]) => {
 
   // Basic package.json files to make it realistic
   clientFolder?.file('package.json', JSON.stringify({
-    name: "dev-sync-client",
+    name: "graph-architect-client",
     version: "1.0.0",
     dependencies: {
       "react": "^18.2.0",
@@ -26,7 +27,7 @@ export const generateProjectZip = async (nodes: Node<NodeData>[]) => {
   }, null, 2));
 
   serverFolder?.file('package.json', JSON.stringify({
-    name: "dev-sync-server",
+    name: "graph-architect-server",
     version: "1.0.0",
     dependencies: {
       "express": "^4.18.2",
@@ -34,28 +35,26 @@ export const generateProjectZip = async (nodes: Node<NodeData>[]) => {
     }
   }, null, 2));
 
-  zip.file('README.md', '# Dev-Sync Export\n\nThis project was visually compiled using Dev-Sync.');
+  zip.file('README.md', '# Graph Architect\n\nDesign snapshot and source snippets. Review the files before use. This is not a runnable application.');
+  zip.file('diagram.json', JSON.stringify({nodes, edges}, null, 2));
+  zip.file('review.txt', review(nodes, edges).summary);
 
-  // Iterate over nodes and place code
-  nodes.forEach((node) => {
-    const label = node.data.label.toLowerCase();
-    const code = node.data.code || '// Empty block';
-
-    if (label === 'client') {
-      clientSrcFolder?.file('App.js', code);
-    } else if (label === 'server') {
-      serverFolder?.file('index.js', code);
-    } else if (label === 'database') {
-      databaseFolder?.file('schema.js', code);
-    } else if (label === 'api') {
-      serverRoutesFolder?.file('api.js', code);
-    } else {
-      // Custom nodes go to root
-      zip.file(`${node.data.label.replace(/\\s+/g, '_')}.js`, code);
+  const counts = new Map<string, number>();
+  for (const node of nodes) {
+    const type = node.data.label.toLowerCase();
+    const index = (counts.get(type) ?? 0) + 1;
+    counts.set(type, index);
+    const suffix = index === 1 ? '' : '-' + index;
+    const code = node.data.code ?? '';
+    switch (type) {
+      case 'client': clientSrcFolder?.file('App' + suffix + '.tsx', code); break;
+      case 'server': serverFolder?.file('index' + suffix + '.ts', code); break;
+      case 'database': databaseFolder?.file('schema' + suffix + '.sql', code); break;
+      case 'api': serverRoutesFolder?.file('api' + suffix + '.json', code); break;
+      default: zip.file('custom/' + nodes.indexOf(node) + '.txt', code);
     }
-  });
-
+  }
   // Generate and download zip
   const content = await zip.generateAsync({ type: 'blob' });
-  saveAs(content, 'dev-sync-project.zip');
+  saveAs(content, 'graph-architect-project.zip');
 };

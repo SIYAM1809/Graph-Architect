@@ -11,12 +11,12 @@ export default function Navbar() {
     <nav className="w-full fixed top-0 left-0 right-0 z-50 glass-panel border-b border-slate-800">
       <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2">
-          <span className="text-xl font-bold tracking-tight text-gradient">Dev-Sync</span>
+          <span className="text-xl font-bold tracking-tight text-gradient">Graph Architect</span>
         </Link>
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-3 sm:gap-6">
           <a href="#features" className="text-sm font-medium text-slate-300 hover:text-white transition">Features</a>
-          <a href="#" className="text-sm font-medium text-slate-300 hover:text-white transition">Documentation</a>
-          <a href="https://github.com" target="_blank" rel="noreferrer" className="text-slate-300 hover:text-white transition">
+          <a href="https://github.com/SIYAM1809/Graph-Architect#readme" className="text-sm font-medium text-slate-300 hover:text-white transition">Guide</a>
+          <a aria-label="GitHub" href="https://github.com/SIYAM1809/Graph-Architect" target="_blank" rel="noreferrer" className="text-slate-300 hover:text-white transition">
             <Github size={20} />
           </a>
         </div>

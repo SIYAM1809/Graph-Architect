@@ -52,7 +52,7 @@ export default function CustomNode({ id, data, isConnectable, selected }: NodePr
       <div className="bg-slate-950/60 px-4 py-3 flex items-center justify-between border-b border-slate-800">
         <div className="flex items-center gap-2">
           <div className={`w-2.5 h-2.5 rounded-full ${getDotColor(data.label)} shadow-sm`} />
-          <span className="font-bold text-sm tracking-wide text-slate-200">{data.label || 'Node'}</span>
+          <span className="font-bold text-sm tracking-wide text-slate-200">{data.name || data.label || 'Node'}</span>
         </div>
         {isEditing && (
           <button 
@@ -72,7 +72,7 @@ export default function CustomNode({ id, data, isConnectable, selected }: NodePr
               defaultLanguage={editorLanguage}
               language={editorLanguage}
               theme="vs-dark"
-              value={data.code || '// Write some code...'}
+              value={data.code ?? ''}
               onChange={handleEditorChange}
               options={{ minimap: { enabled: false }, fontSize: 13, wordWrap: 'on', padding: { top: 10 } }}
             />

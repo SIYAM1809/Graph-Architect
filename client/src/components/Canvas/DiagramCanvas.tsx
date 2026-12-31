@@ -20,7 +20,7 @@ const defaultEdgeOptions = {
 };
 
 interface DiagramCanvasProps {
-  canvasId: string;
+  canvasId?: string;
 }
 
 export default function DiagramCanvas({ canvasId }: DiagramCanvasProps) {
@@ -37,28 +37,68 @@ export default function DiagramCanvas({ canvasId }: DiagramCanvasProps) {
     removeCursor
   } = useCanvasStore();
 
-  const [socket, setSocket] = useState<Socket | null>(null);
+  const connection = useRef<Socket | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const revisionRef = useRef<number>(0);
 
+  // Socket.IO preserves send order. Reserve one revision per outgoing change
+  // so a burst from one editor does not conflict with its preceding keystroke.
+  const send = useCallback((event: string, change: object) => {
+    const socket = connection.current;
+    if (socket?.connected && revisionRef.current >= 0) {
+      socket.emit(event, { ...change, baseRevision: revisionRef.current++ });
+    }
+  }, []);
+
   useEffect(() => {
-    // Initialize Socket
+    useCanvasStore.setState({ nodes: [], edges: [], cursors: {}, status: 'Connecting' });
+    if (!canvasId) {
+      const demo = [
+        ['Client', 'Storefront', 200, 0],
+        ['API', 'Checkout', 0, 200],
+        ['Server', 'Inventory', 400, 200],
+        ['Database', 'Orders', 200, 400],
+      ] as const;
+      useCanvasStore.setState({
+        status: 'Demo · changes reset on reload',
+        nodes: demo.map(([label, name, x, y]) => ({
+          id: name, type: 'custom', position: { x, y }, data: { label, name, code: '' }
+        })),
+        edges: [['Storefront','Checkout'], ['Storefront','Inventory'], ['Checkout','Orders'], ['Inventory','Orders']]
+          .map(([source, target]) => ({ id: source + target, source, target }))
+      });
+      const play = () => { setIsPlaying(true); setTimeout(() => setIsPlaying(false), 3000); };
+      const add = (e: Event) => setNodes([...useCanvasStore.getState().nodes, (e as CustomEvent).detail]);
+      window.addEventListener('add-node', add);
+      window.addEventListener('play-simulation', play);
+      return () => {
+        window.removeEventListener('add-node', add);
+        window.removeEventListener('play-simulation', play);
+      };
+    }
+    revisionRef.current = -1;
     const socketUrl = process.env.NEXT_PUBLIC_SOCKET_URL || (typeof window !== 'undefined' ? `http://${window.location.hostname}:5000` : 'http://localhost:5000');
     const newSocket = io(socketUrl);
-    setSocket(newSocket);
+    connection.current = newSocket;
+    newSocket.on('disconnect', () => {
+      revisionRef.current = -1;
+      useCanvasStore.setState({status: 'Disconnected · editing paused'});
+    });
 
     newSocket.on('connect', () => {
       newSocket.emit('join-canvas', canvasId);
     });
 
     newSocket.on('canvas-state', (state) => {
+      useCanvasStore.setState({status: 'Connected'});
       setNodes(state.nodes || []);
       setEdges(state.edges || []);
       revisionRef.current = typeof state.revision === 'number' ? state.revision : 0;
     });
 
     newSocket.on('canvas-resync', (state) => {
+      useCanvasStore.setState({status: 'Conflict · recheck edits'});
       setNodes(state.nodes || []);
       setEdges(state.edges || []);
       revisionRef.current = typeof state.revision === 'number' ? state.revision : revisionRef.current;
@@ -111,12 +151,12 @@ export default function DiagramCanvas({ canvasId }: DiagramCanvasProps) {
       const latestNodes = useCanvasStore.getState().nodes;
       const newNodes = [...latestNodes, newNode];
       setNodes(newNodes);
-      newSocket.emit('nodes-change', { nodes: newNodes, baseRevision: revisionRef.current });
+      send('nodes-change', { nodes: newNodes });
     };
 
     const handleCodeChangeSync = (e: Event) => {
       const { nodeId, code } = (e as CustomEvent).detail;
-      newSocket.emit('code-change', { nodeId, code, baseRevision: revisionRef.current });
+      send('code-change', { nodeId, code });
     };
 
     window.addEventListener('play-simulation', handlePlaySync);
@@ -124,15 +164,17 @@ export default function DiagramCanvas({ canvasId }: DiagramCanvasProps) {
     window.addEventListener('code-change-sync', handleCodeChangeSync);
 
     return () => {
+      connection.current = null;
       newSocket.disconnect();
       window.removeEventListener('play-simulation', handlePlaySync);
       window.removeEventListener('add-node', handleAddNode);
       window.removeEventListener('code-change-sync', handleCodeChangeSync);
     };
-  }, [canvasId, setNodes, setEdges, updateCursors, removeCursor]);
+  }, [canvasId, setNodes, setEdges, updateCursors, removeCursor, send]);
 
   const handlePointerMove = useCallback((e: React.PointerEvent) => {
-    if (!socket || !containerRef.current) return;
+    const socket = connection.current;
+    if (!socket?.connected || !containerRef.current) return;
     
     // Calculate position relative to container
     const rect = containerRef.current.getBoundingClientRect();
@@ -140,40 +182,27 @@ export default function DiagramCanvas({ canvasId }: DiagramCanvasProps) {
     const y = e.clientY - rect.top;
     
     socket.emit('cursor-move', { x, y });
-  }, [socket]);
+  }, []);
 
   // Wrap the store's change handlers to emit changes to the server
   const onNodesChangeWithSync = useCallback((changes: NodeChange[]) => {
     onNodesChange(changes);
-    if (socket) {
-      // Need a slight delay or get the latest nodes to sync
-      // Zustand get() is updated synchronously
-      setTimeout(() => {
-        const latestNodes = useCanvasStore.getState().nodes;
-        socket.emit('nodes-change', { nodes: latestNodes, baseRevision: revisionRef.current });
-      }, 0);
+    if (changes.some(c => c.type !== 'dimensions' && c.type !== 'select')) {
+      send('nodes-change', { nodes: useCanvasStore.getState().nodes });
     }
-  }, [onNodesChange, socket]);
+  }, [onNodesChange, send]);
 
   const onEdgesChangeWithSync = useCallback((changes: EdgeChange[]) => {
     onEdgesChange(changes);
-    if (socket) {
-      setTimeout(() => {
-        const latestEdges = useCanvasStore.getState().edges;
-        socket.emit('edges-change', { edges: latestEdges, baseRevision: revisionRef.current });
-      }, 0);
+    if (changes.some(c => c.type !== 'select')) {
+      send('edges-change', { edges: useCanvasStore.getState().edges });
     }
-  }, [onEdgesChange, socket]);
+  }, [onEdgesChange, send]);
 
   const onConnectWithSync = useCallback((connection: import('reactflow').Connection) => {
     onConnect(connection);
-    if (socket) {
-      setTimeout(() => {
-        const latestEdges = useCanvasStore.getState().edges;
-        socket.emit('edges-change', { edges: latestEdges, baseRevision: revisionRef.current });
-      }, 0);
-    }
-  }, [onConnect, socket]);
+    send('edges-change', { edges: useCanvasStore.getState().edges });
+  }, [onConnect, send]);
 
   // Apply animation flag to edges dynamically
   const displayedEdges = React.useMemo(() => {
@@ -197,13 +226,17 @@ export default function DiagramCanvas({ canvasId }: DiagramCanvasProps) {
     });
   }, [edges, isPlaying]);
 
+  const status = useCanvasStore(s => s.status);
+  const paused = canvasId && !['Connected', 'Conflict · recheck edits'].includes(status);
   return (
     <div 
-      className="w-full h-screen relative overflow-hidden" 
+      className="w-full h-full relative overflow-hidden"
       ref={containerRef}
       onPointerMove={handlePointerMove}
     >
+      {paused && <div className="absolute inset-0 z-20 grid place-items-center bg-slate-950/80">{status}</div>}
       <ReactFlow
+        deleteKeyCode={paused ? null : 'Backspace'}
         nodes={nodes}
         edges={displayedEdges}
         onNodesChange={onNodesChangeWithSync}
@@ -236,7 +269,7 @@ export default function DiagramCanvas({ canvasId }: DiagramCanvasProps) {
       {Object.entries(cursors).map(([userId, { x, y, color }]) => (
         <div
           key={userId}
-          className="absolute z-50 pointer-events-none transition-all duration-75 flex items-center justify-center"
+          className="absolute top-0 left-0 z-50 pointer-events-none transition-all duration-75 flex items-center justify-center"
           style={{ transform: `translate(${x}px, ${y}px)` }}
         >
           <svg width="24" height="24" viewBox="0 0 24 24" fill={color} className="drop-shadow-md">
