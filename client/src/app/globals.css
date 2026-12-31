@@ -114,7 +114,6 @@ a {
     transparent 2px 5px
   );
 }
-.hero h1,
 .library h1 {
   font-size: min(5.4vw, 73px);
   letter-spacing: -0.07em;
