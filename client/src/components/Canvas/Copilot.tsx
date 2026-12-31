@@ -9,11 +9,23 @@ type Preview = Awaited<ReturnType<typeof propose>> & {
   request: string;
   names: string[];
 };
-export default function Copilot({ paused }: { paused: boolean }) {
+export default function Copilot({
+  paused,
+  trigger,
+  starter,
+  clear,
+}: {
+  paused: boolean;
+  trigger: React.RefObject<HTMLButtonElement | null>;
+  starter: string;
+  clear: () => void;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const abort = useRef<AbortController | null>(null);
-  const [request, setRequest] = useState('');
-  const [mode, setMode] = useState('local');
+  const [custom, setRequest] = useState<string | null>(null);
+  const request = custom ?? starter;
+  const [choice, setMode] = useState('');
+  const mode = choice || (starter ? 'offline' : 'local');
   const [model, setModel] = useState('qwen2.5:3b');
   const [token, setToken] = useState('');
   const [preview, setPreview] = useState<Preview>();
@@ -82,6 +94,7 @@ export default function Copilot({ paused }: { paused: boolean }) {
   return (
     <>
       <button
+        ref={trigger}
         disabled={paused}
         className="flex gap-2 items-center rounded-xl bg-indigo-500 px-4 py-2 font-semibold text-sm text-white disabled:opacity-40"
         onClick={() => dialog.current?.showModal()}
@@ -100,9 +113,10 @@ export default function Copilot({ paused }: { paused: boolean }) {
           abort.current?.abort();
           setBusy('');
           setToken('');
-          setMode('local');
+          setMode('');
+          clear();
           setPreview(undefined);
-          setRequest('');
+          setRequest(null);
           setError('');
         }}
       >

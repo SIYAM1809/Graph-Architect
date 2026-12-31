@@ -19,6 +19,12 @@ Open [the demo](http://localhost:3000/demo). No database, account or AI key is n
 3. Double-click a component to edit code. **Simulate Flow** animates connections without running code.
 4. Download a text review for the selected outage, or **Export** a ZIP with diagram.json, general design checks and individual snippets. Treat shared snippets as untrusted input. The ZIP is a handoff, not a compiled app.
 
+## Workspace and editor
+
+Open **Workspace** to create a canvas or paste a shared link from this same site. Choose **Bookmark** in a shared canvas to save a named link on this browser. Removing a bookmark leaves server data unchanged. Bookmarks are visible to anyone using this browser profile.
+
+Drag a component from the palette onto the canvas or tap it to add one. On small screens, scroll the palette sideways for the web app and online shop templates. These shortcuts open an offline Copilot draft. Use the sun or moon button to change the editor theme. The demo is temporary and has no share or bookmark controls.
+
 ## Architecture Copilot
 
 Open **Copilot** on the demo or a shared canvas. For a first run without credentials, select **Offline templates only**, choose **Add a Redis cache**, then **Preview design**. Inspect the links and risk before choosing **Add to canvas**. Use **Review impact** to explore the new dependency.

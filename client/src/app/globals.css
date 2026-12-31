@@ -1,40 +1,761 @@
-@import "tailwindcss";
-
+@import 'tailwindcss';
 :root {
-  --background: #020617; /* slate-950 */
-  --foreground: #f8fafc; /* slate-50 */
+  --blue: #314ef5;
 }
-
-html,
 body {
-  padding: 0;
   margin: 0;
-  color: var(--foreground);
-  background-color: var(--background);
-  font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif;
+  font-family: Inter, 'Segoe UI', Arial, sans-serif;
 }
-
-* {
-  box-sizing: border-box;
+button:not(:disabled),
+select {
+  cursor: pointer;
 }
-
-/* React Flow styles overrides */
-.react-flow__node {
-  border-radius: 16px;
+button:disabled {
+  opacity: 0.45;
 }
-
-/* Custom premium utility classes */
-.glass-panel {
-  background: rgba(15, 23, 42, 0.4);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+button,
+a {
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    box-shadow 0.15s;
 }
-
-.text-gradient {
-  background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+:focus-visible {
+  outline: 3px solid #678eff;
+  outline-offset: 3px;
+}
+.site {
+  background: #fafbf9;
+  color: #10192c;
+  min-height: 100dvh;
+}
+.wrap {
+  width: min(1200px, 90%);
+  margin: auto;
+}
+.site-nav,
+.brand,
+.action,
+.bookmark,
+.blueprint header,
+.impact,
+.eyebrow {
+  display: flex;
+  align-items: center;
+}
+.site-nav,
+.bookmark,
+.blueprint header {
+  justify-content: space-between;
+}
+.site-nav {
+  min-height: 82px;
+  font-size: 14px;
+  font-weight: 550;
+  border-bottom: 1px solid #dae0e7;
+}
+.brand {
+  gap: 10px;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  font-size: 20px;
+  white-space: nowrap;
+}
+.brand svg {
+  flex-shrink: 0;
+}
+.action {
+  padding: 0 20px;
+  background: white;
+  border: 1px solid #cdd4e0;
+  border-radius: 10px;
+  gap: 10px;
+  height: 49px;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: 0 2px 3px #1c315107;
+  color: #15213c;
+}
+.site-nav .action {
+  height: 39px;
+  font-size: 14px;
+  padding: 0 15px;
+}
+.action:hover {
+  background: #eef2ff;
+  border-color: #a4b3eb;
+}
+.action.primary {
+  color: white;
+  background: var(--blue);
+  border-color: var(--blue);
+  box-shadow: 0 4px 10px #3856eb26;
+}
+.action.primary:hover {
+  background: #2139d5;
+}
+.hero {
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  gap: 5%;
+  align-items: center;
+  padding: clamp(64px, 7vw, 114px) 0;
+}
+.mono {
+  font:
+    600 11px/1.5 ui-monospace,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+.eyebrow {
+  gap: 10px;
+  color: var(--blue);
+}
+.eyebrow span {
+  width: 24px;
+  height: 2px;
+  background: currentColor;
+}
+.hero h1,
+.library h1 {
+  font-size: clamp(40px, 5.05vw, 68px);
+  letter-spacing: -0.067em;
+  line-height: 1.04;
+  font-weight: 700;
+  margin: 24px 0;
+}
+.hero h1 em {
+  font-style: normal;
+  color: var(--blue);
+}
+.hero > div > p,
+.library > p:not(.mono) {
+  color: #536078;
+  font-size: 18px;
+  line-height: 1.6;
+  max-width: 480px;
+  margin-bottom: 28px;
+}
+.hero > div > small {
+  color: #627089;
+  display: block;
+  margin-top: 17px;
+  font-size: 13px;
+}
+.blueprint {
+  background: white;
+  box-shadow:
+    0 22px 60px -25px #1b325634,
+    0 3px 7px #12234608;
+  border: 1px solid #d6ddea;
+  overflow: hidden;
+  border-radius: 18px;
+}
+.blueprint header {
+  padding: 17px 22px;
+  font-size: 14px;
+  font-weight: 650;
+  border-bottom: 1px solid #e1e7ee;
+}
+.blueprint header svg,
+.benefits svg,
+.impact svg {
+  color: var(--blue);
+}
+.blueprint .mono {
+  color: #67748b;
+  font-size: 10px;
+}
+.paper {
+  height: clamp(310px, 26vw, 360px);
+  position: relative;
+  background:
+    radial-gradient(#cdd5e8 1px, transparent 1px) center/17px 17px,
+    #f5f7fc;
+}
+.paper button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 10px 16px;
+  background: white;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  font-size: 15px;
+  line-height: 1.3;
+  font-weight: 650;
+  text-align: left;
+  width: clamp(132px, 12vw, 166px);
+  box-shadow: 0 4px 9px #1725530b;
+}
+.paper button:hover {
+  box-shadow: 0 0 0 4px #314ef522;
+}
+.paper small {
+  display: block;
+  font-weight: 500;
+  font-size: 11px;
+  opacity: 0.8;
+}
+.paper button.affected {
+  border-color: #859cff;
+  color: #1e3bbd;
+}
+.paper button[aria-pressed='true'] {
+  background: #141e36;
+  border-color: #141e36;
+  color: white;
+}
+.paper button[aria-pressed='true'] svg {
+  color: #ffa77c;
+}
+.signal {
+  animation: move 1.6s linear infinite;
+}
+@keyframes move {
+  to {
+    stroke-dashoffset: -13.2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .signal {
+    animation: none;
+  }
+}
+.impact {
+  font-size: 14px;
+  gap: 14px;
+  line-height: 1.65;
+  border-top: 1px solid #dfe4ed;
+  padding: 15px 22px;
+}
+.impact p,
+.benefits p {
+  font-size: 14px;
+  color: #56647d;
+  line-height: 1.6;
+}
+.benefits {
+  border-block: 1px solid #dae0e7;
+  padding: 42px 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4%;
+}
+.benefits h2 {
+  margin: 18px 0 8px;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+.library {
+  max-width: 880px;
+  padding: 70px 0;
+}
+.bookmark {
+  padding: 18px 0;
+  border-top: 1px solid #dae0e7;
+}
+.bookmark a:hover,
+.site-nav a:not(.action):hover {
+  color: var(--blue);
+}
+.studio {
+  --sheet: #0c1221;
+  --panel: #121a2c;
+  --badge: #1b263d;
+  --line: #28344c;
+  --muted: #a3b2ce;
+  --ink: #edf3ff;
+  --dot: #344058;
+  --accent: #98afff;
+  --shadow: #03071238;
+  background: var(--sheet);
+  color: var(--ink);
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+}
+.studio.day {
+  --sheet: #f4f6fb;
+  --panel: #fff;
+  --badge: #f1f4fa;
+  --line: #dce2ed;
+  --muted: #52617a;
+  --ink: #142037;
+  --dot: #c5cddf;
+  --accent: #2b47d9;
+  --shadow: #30476916;
+}
+.topbar,
+.bar-section,
+.bar-section > button,
+.tools button,
+.templates button,
+.component-title {
+  display: flex;
+  align-items: center;
+}
+.topbar,
+.palette {
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.topbar {
+  padding: 12px 16px;
+  gap: 8px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.bar-section {
+  gap: 7px;
+}
+.bar-section > button,
+.bar-section > a:not(.brand) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 10px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 550;
+  border-radius: 8px;
+  background: transparent;
+}
+.bar-section > button:hover,
+.bar-section > a:not(.brand):hover,
+.templates button:hover,
+.tools button:hover {
+  background: var(--line);
+}
+.bar-section > .brand {
+  font-size: 18px;
+}
+.actions > button:has(+ dialog) {
+  border: 1px solid var(--line);
+  background: var(--badge);
+}
+.actions > button:has(+ dialog[aria-label='Architecture Copilot']) {
+  background: var(--blue);
+  color: white;
+  border-color: var(--blue);
+}
+.connection,
+.counter {
+  font-size: 12px;
+  color: var(--muted);
+}
+.workarea {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.palette {
+  width: 216px;
+  flex: none;
+  border-right: 1px solid var(--line);
+  padding: 22px 16px;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+.compact .palette {
+  display: none;
+}
+.palette h2 {
+  font-size: 14px;
+  font-weight: 650;
+}
+.palette p,
+.empty p,
+.bookmark-dialog p {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 6px;
+  line-height: 1.6;
+}
+.tools,
+.templates {
+  margin-block: 16px;
+}
+.tools button,
+.templates button {
+  width: 100%;
+  gap: 10px;
+  padding: 11px;
+  border-radius: 8px;
+  font-size: 13px;
+  text-align: left;
+  font-weight: 550;
+}
+.tools button {
+  background: var(--badge);
+  border: 1px solid var(--line);
+  margin-bottom: 8px;
+  cursor: grab;
+}
+.tools button svg:last-child {
+  margin-left: auto;
+  color: var(--muted);
+}
+.templates,
+.hint {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.templates p {
+  margin-bottom: 10px;
+}
+.hint {
+  margin-top: auto;
+}
+.kind-Client {
+  color: #ac91ff;
+}
+.kind-Database {
+  color: #ffbb55;
+}
+.kind-API {
+  color: #35ccac;
+}
+.kind-Server {
+  color: #65acfc;
+}
+.day .kind-Client {
+  color: #8041db;
+}
+.day .kind-Database {
+  color: #b15c00;
+}
+.day .kind-API {
+  color: #00896c;
+}
+.day .kind-Server {
+  color: #1763df;
+}
+.surface {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+}
+.empty,
+.counter,
+.notice {
+  position: absolute;
+  pointer-events: none;
+}
+.counter,
+.notice {
+  background: var(--panel);
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  left: 16px;
+  top: 14px;
+}
+.notice {
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  box-shadow: 0 5px 20px var(--shadow);
+  z-index: 10;
+}
+.empty {
+  top: 43%;
+  width: 100%;
+  text-align: center;
+  padding: 0 22px;
+}
+.empty h2 {
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+.component {
+  background: var(--panel);
+  box-shadow: 0 6px 20px var(--shadow);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  width: 245px;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.component.editing {
+  width: auto;
+}
+.component.chosen {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px #4b6aff33;
+}
+.component-title {
+  padding: 14px 15px;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.component-title small {
+  display: block;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.component-title strong {
+  display: block;
+  font-size: 15px;
+  line-height: 1.34;
+}
+.component-title button {
+  margin-left: auto;
+  color: var(--accent);
+  font: 600 13px monospace;
+  padding: 5px;
+}
+.snippet {
+  font: 12px monospace;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 200px;
+}
+.component .react-flow__handle {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--panel);
+  background: var(--accent);
+}
+.studio .react-flow__controls-button {
+  background: var(--panel);
+  color: var(--ink);
+  fill: currentColor;
+  border-color: var(--line);
+  width: 34px;
+  height: 34px;
+}
+.studio .react-flow__minimap {
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.studio .react-flow__edge-path {
+  stroke-width: 1.8;
+  stroke: #8193b8;
+}
+.studio dialog {
+  color-scheme: dark;
+}
+.studio dialog[aria-label='Architecture Copilot'] {
+  margin: 0 0 0 auto;
+  max-height: 100dvh;
+  height: 100dvh;
+  border-radius: 0;
+  width: min(100%, 455px);
+}
+.bookmark-dialog {
+  margin: auto;
+  background: var(--panel);
+  color: var(--ink);
+  padding: 26px;
+  width: min(400px, 96%);
+  border-radius: 14px;
+}
+.bookmark-dialog input {
+  width: 100%;
+  background: var(--badge);
+  padding: 12px;
+  margin: 18px 0;
+  border-radius: 8px;
+}
+.bookmark-dialog .action {
+  display: inline-flex;
+  margin-left: 24px;
+  height: 38px;
+}
+.bookmark-dialog::backdrop {
+  background: #07101e88;
+}
+@media (max-width: 1100px) {
+  .actions > button span {
+    display: none;
+  }
+  .connection {
+    max-width: 140px;
+  }
+  .bar-section {
+    gap: 3px;
+  }
+  .bar-section > button {
+    padding: 0 7px;
+  }
+}
+@media (max-width: 940px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 42px;
+    max-width: 590px;
+    padding: 55px 0;
+  }
+  .hero h1 {
+    font-size: clamp(38px, 9vw, 64px);
+  }
+  .benefits {
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+  .workarea {
+    flex-direction: column;
+  }
+  .palette {
+    width: 100%;
+    padding: 7px 12px;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    overflow: auto;
+  }
+  .palette h2,
+  .palette p,
+  .hint,
+  .tools svg:last-child {
+    display: none;
+  }
+  .tools,
+  .templates {
+    display: flex;
+    margin: 0;
+    gap: 6px;
+    flex: none;
+    border: 0;
+    padding: 0;
+  }
+  .tools button,
+  .templates button {
+    white-space: nowrap;
+    margin: 0;
+    gap: 6px;
+    padding: 9px;
+  }
+  .topbar {
+    padding: 8px 12px;
+  }
+  .bar-section {
+    justify-content: space-between;
+    width: 100%;
+  }
+  .connection {
+    margin-left: auto;
+    max-width: none;
+  }
+  .studio .react-flow__minimap {
+    display: none;
+  }
+}
+@media (max-width: 580px) {
+  .brand,
+  .bar-section > .brand {
+    font-size: 16px;
+    gap: 6px;
+  }
+  .brand svg {
+    width: 26px;
+  }
+  .site-nav {
+    min-height: 66px;
+    font-size: 12px;
+  }
+  .site-nav .action {
+    font-size: 13px;
+    padding: 0 10px;
+  }
+  .hero > div > p {
+    font-size: 16px;
+  }
+  .hero .action {
+    padding: 0 12px;
+    font-size: 14px;
+  }
+  .paper button {
+    padding: 10px;
+    width: 125px;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .impact {
+    padding: 12px;
+    font-size: 13px;
+  }
+  .impact p {
+    font-size: 12px;
+  }
+  .benefits {
+    grid-template-columns: 1fr;
+  }
+  .connection {
+    max-width: 115px;
+    font-size: 10px;
+    line-height: 1.3;
+  }
+  .bar-section > button,
+  .bar-section > a:not(.brand) {
+    font-size: 12px;
+    padding: 0 5px;
+    gap: 4px;
+  }
+  .actions {
+    flex-wrap: wrap;
+  }
+  .notice {
+    width: 90%;
+  }
+}
+.studio.day dialog {
+  color-scheme: light;
+  background: var(--panel);
+  color: var(--ink);
+}
+.studio.day
+  dialog
+  :is(.text-white, .text-slate-100, .text-slate-200, .text-slate-300) {
+  color: var(--ink);
+}
+.studio.day dialog :is(.bg-slate-800, .bg-slate-950, .bg-teal-950) {
+  background: var(--badge);
+}
+.studio.day dialog .text-slate-400 {
+  color: var(--muted);
+}
+.studio.day dialog :is(.text-teal-200, .text-teal-300) {
+  color: #006c65;
+}
+.studio.day dialog :is(.text-amber-200, .text-amber-300) {
+  color: #965300;
+}
+.studio.day dialog .text-indigo-200 {
+  color: #3730a3;
+}
+.studio.day dialog .border-slate-700 {
+  border-color: var(--line);
+}
+.studio.day dialog button.bg-indigo-500 {
+  background: #314ef5;
+  color: white;
+}
+.studio .connection {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 360px) {
+  .bar-section:first-child {
+    flex-wrap: wrap;
+  }
+  .connection {
+    max-width: none;
+    width: 100%;
+    text-align: center;
+  }
 }
