@@ -21,6 +21,8 @@ export type NodeData = {
 };
 
 export type CanvasState = {
+  role: 'owner' | 'editor' | 'viewer' | 'legacy' | null;
+  title: string;
   status: string;
   nodes: Node<NodeData>[];
   edges: Edge[];
@@ -36,6 +38,8 @@ export type CanvasState = {
 };
 
 const useCanvasStore = create<CanvasState>((set, get) => ({
+  role: null,
+  title: '',
   status: 'Connecting',
   nodes: [],
   edges: [],
@@ -71,12 +75,12 @@ const useCanvasStore = create<CanvasState>((set, get) => ({
     // Basic distinct colors for cursors based on string charcode could be done here
     const colors = ['#f87171', '#60a5fa', '#34d399', '#fbbf24', '#a78bfa'];
     const colorIndex = userId.charCodeAt(0) % colors.length;
-    
+
     set((state) => ({
       cursors: {
         ...state.cursors,
-        [userId]: { ...position, color: colors[colorIndex] }
-      }
+        [userId]: { ...position, color: colors[colorIndex] },
+      },
     }));
   },
   removeCursor: (userId) => {
@@ -85,7 +89,7 @@ const useCanvasStore = create<CanvasState>((set, get) => ({
       delete newCursors[userId];
       return { cursors: newCursors };
     });
-  }
+  },
 }));
 
 export default useCanvasStore;

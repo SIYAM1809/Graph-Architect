@@ -19,6 +19,12 @@ Open [the demo](http://localhost:3000/demo). No database, account or AI key is n
 3. Double-click a component to edit code. **Simulate Flow** animates connections without running code.
 4. Download a text review for the selected outage, or **Export** a ZIP with diagram.json, general design checks and individual snippets. Treat shared snippets as untrusted input. The ZIP is a handoff, not a compiled app.
 
+## Workspace and editor
+
+Open **Workspace** to create a canvas or paste a shared link from this same site. Choose **Bookmark** in a shared canvas to save a named link on this browser. Removing a bookmark leaves server data unchanged. Bookmarks are visible to anyone using this browser profile.
+
+Drag a component from the palette onto the canvas or tap it to add one. On small screens, scroll the palette sideways for the web app and online shop templates. These shortcuts open an offline Copilot draft. Use the sun or moon button to change the editor theme. The demo is temporary and has no share or bookmark controls.
+
 ## Architecture Copilot
 
 Open **Copilot** on the demo or a shared canvas. For a first run without credentials, select **Offline templates only**, choose **Add a Redis cache**, then **Preview design**. Inspect the links and risk before choosing **Add to canvas**. Use **Review impact** to explore the new dependency.
@@ -36,20 +42,30 @@ In cloud mode enter the workspace access token only. The browser sends it to the
 
 Requests include the prompt, component names, link references and any pending draft. They omit node code. Keep private data out of prompts and component names. Check proposed technologies and capacity assumptions before implementation.
 
-## Shared canvases
+## Accounts and shared canvases
 
-Run MongoDB locally. In a second terminal, from the repository root, run these commands.
+Run MongoDB, use Node 24 and install dependencies in both client and server. Copy `server/.env.example` to `server/.env`. The sample works without any provider keys. Project creation requires at least one configured provider.
 
-```sh
-cd server
-npm ci
-# Set MONGODB_URI in server/.env, for example mongodb://127.0.0.1:27017/graph_architect
-npm start
-```
+1. Create a web client in [Google Cloud](https://console.cloud.google.com/auth/clients) or an [OAuth app on GitHub](https://github.com/settings/developers). Register the exact callback for the provider you choose.
+2. Enter the matching client ID and secret in the server environment only. Never put them in source control or the browser. Google and GitHub identities remain separate, even with the same email.
+3. Start the API with `npm start` from server and the web app with `npm run dev` from client. Open [Workspace](http://localhost:3000/workspace), sign in and create a project. Use localhost consistently across the browser, provider and environment settings.
 
-Open [the homepage](http://localhost:3000) and start a canvas. Share its URL only with trusted collaborators. Anyone who knows the URL can read and edit, and shared content is stored on the server. Avoid confidential data and credentials. Set NEXT_PUBLIC_SOCKET_URL in client/.env.local for a different Socket.IO endpoint. Use HTTPS outside localhost.
+| Provider | Local callback | Server variables |
+|---|---|---|
+| Google | `http://localhost:5000/account/google/callback` | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` |
+| GitHub | `http://localhost:5000/account/github/callback` | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` |
 
-The backend defaults to port 5000. Snapshots are debounced using CANVAS_PERSIST_DEBOUNCE_MS and CANVAS_PERSIST_MAX_WAIT_MS. Connected means a live session, not a durable save. Conflicting edits trigger a server snapshot refresh and may require re-entry. Use a single server process. REDIS_URL enables event forwarding only, with revisions still held in process memory.
+For deployment, use same-site HTTPS origins such as app.example.com and api.example.com. Set `CLIENT_ORIGIN` to the frontend origin. Use the API origin for `API_ORIGIN`, the callback URLs and the client's build-time `NEXT_PUBLIC_SOCKET_URL`. Do not include trailing slashes. The API uses a seven-day HttpOnly SameSite=Lax session cookie. Unrelated hosting domains will not share this cookie for API requests.
+
+### Access and history
+
+- **Owners** open Manage project in the canvas toolbar to change visibility, invite people, manage roles and save or restore checkpoints. The last ten checkpoints are kept, including automatic pre-restore backups. Restores preserve current permissions.
+- **Editors** can change components, code and links and approve Copilot drafts. **Viewers** can inspect and export code. Do not store credentials in any diagram.
+- New projects are private. Making a project public grants anyone with its URL viewer access. Removing a collaborator from a public project leaves public viewing available. Return to private to remove that access.
+- Copy invitation links only to intended recipients. The first signed-in recipient to accept a link gets the specified role. Each link expires after 24 hours, works once and can be revoked before use. Sign in on the same tab to retain a pending invitation. Use the ordinary Share button for links that do not grant membership.
+- **Legacy canvases without an owner retain their existing link-based editing behavior.** They are labeled legacy. Opening an old link never assigns ownership. Back up existing data and verify ownership separately before migrating any legacy document to an account. Unknown canvas IDs no longer create projects.
+
+Deploy the updated client and server together. Use one API process for this release. Membership changes, joins and edits are serialized per project in that process. MongoDB receives each accepted revision before the server broadcasts it. Redis event forwarding alone cannot coordinate multiple writers. The current edit limit is 800,000 serialized bytes per graph. Back up the database independently of checkpoints.
 
 ## Optional local AI
 
@@ -57,4 +73,4 @@ Start Ollama on the browser device with a local model installed, such as qwen2.5
 
 ## Verification
 
-From the repository root run `node --test client/test/*.mjs server/test/*.js`. From client, run `npm run lint` and `npm run build`. For a collaboration smoke test, open a new canvas in two tabs, add three nodes in succession, connect them and verify both tabs agree. Reload after the snapshot interval.
+From the repository root run `node --test client/test/*.mjs server/test/*.js`. From client, run `npm run lint` and `npm run build`. For a collaboration smoke test, open a new canvas in two tabs, add three nodes in succession, connect them and verify both tabs agree. Reload to check persistence. For the MongoDB integration test, set `TEST_MONGO_URI` to an isolated local test instance before running the suite. It creates and removes a randomly named test database. Without that setting the integration test is skipped.

@@ -8,23 +8,31 @@ const { createClient } = require('redis');
 
 const connectDB = require('./config/db');
 const socketManager = require('./sockets/socketManager');
+const { accounts, origin } = require('./auth');
+const { projectRoutes } = require('./projects');
 
 const app = express();
 const server = http.createServer(app);
 
 // Enable CORS
-app.use(cors({
-  origin: '*',
-  methods: ['GET', 'POST']
-}));
+app.use(
+  cors({
+    origin,
+    credentials: true,
+    methods: ['GET', 'POST'],
+  }),
+);
 app.use(express.json());
 
 // Socket.io initialization
 const io = new Server(server, {
+  allowRequest: (req, done) =>
+    done(null, !req.headers.origin || req.headers.origin === origin),
   cors: {
-    origin: '*',
-    methods: ['GET', 'POST']
-  }
+    origin,
+    credentials: true,
+    methods: ['GET', 'POST'],
+  },
 });
 
 async function maybeEnableRedisAdapter() {
@@ -44,9 +52,19 @@ async function maybeEnableRedisAdapter() {
   console.log('Socket.io Redis adapter enabled');
 }
 
+const account = accounts(io);
+account.use('/projects', projectRoutes(io));
+app.use('/account', account);
+app.use((error, req, res, next) => {
+  if (res.headersSent) return next(error);
+  res.sendStatus(500);
+});
+
 // Connect DB
 connectDB();
-maybeEnableRedisAdapter().catch((e) => console.error('Failed to enable Redis adapter:', e));
+maybeEnableRedisAdapter().catch((e) =>
+  console.error('Failed to enable Redis adapter:', e),
+);
 
 // Basic API route
 app.get('/api/health', (req, res) => {
