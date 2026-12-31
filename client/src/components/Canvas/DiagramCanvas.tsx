@@ -7,6 +7,7 @@ import useCanvasStore from '../../store/useCanvasStore';
 import io, { Socket } from 'socket.io-client';
 import type { ReactFlowInstance } from 'reactflow';
 import type { materialize } from '../../utils/plan';
+import {createNode,parts} from './palette';
 import CustomNode from './CustomNode';
 
 const nodeTypes = {
@@ -47,7 +48,7 @@ export default function DiagramCanvas({ canvasId }: DiagramCanvasProps) {
   const flow = useRef<ReactFlowInstance | null>(null);
   const reframe = useCallback(() => {
     requestAnimationFrame(() => requestAnimationFrame(() => {
-      flow.current?.fitView({padding: 0.14, duration: 250});
+      flow.current?.fitView({padding: 0.2, maxZoom:1.12, duration: 250});
     }));
   }, []);
 
@@ -64,8 +65,9 @@ export default function DiagramCanvas({ canvasId }: DiagramCanvasProps) {
       socket.timeout(8000).emit('apply-plan', {nodes,edges,baseRevision:revisionRef.current},
         (error:Error|null,accepted:boolean) => done(!error && accepted));
     };
+    window.addEventListener('frame-design', reframe);
     window.addEventListener('apply-plan', apply);
-    return () => window.removeEventListener('apply-plan', apply);
+    return () => {window.removeEventListener('apply-plan',apply); window.removeEventListener('frame-design',reframe)};
   }, [canvasId, reframe]);
 
   // Socket.IO preserves send order. Reserve one revision per outgoing change
@@ -121,6 +123,7 @@ export default function DiagramCanvas({ canvasId }: DiagramCanvasProps) {
       setNodes(state.nodes || []);
       setEdges(state.edges || []);
       revisionRef.current = typeof state.revision === 'number' ? state.revision : 0;
+      reframe();
     });
 
     newSocket.on('plan-applied', (state) => {
@@ -265,6 +268,14 @@ export default function DiagramCanvas({ canvasId }: DiagramCanvasProps) {
       className="w-full h-full relative overflow-hidden"
       ref={containerRef}
       onPointerMove={handlePointerMove}
+      onDragOver={e=>{if(!paused){e.preventDefault();e.dataTransfer.dropEffect='copy'}}}
+      onDrop={e=>{
+        e.preventDefault();
+        const type=e.dataTransfer.getData('application/graph-part');
+        if(paused||!parts.some(p=>p.type===type)||!flow.current)return;
+        const pos=flow.current.screenToFlowPosition({x:e.clientX,y:e.clientY});
+        window.dispatchEvent(new CustomEvent('add-node',{detail:createNode(type,pos)}));
+      }}
     >
       {paused && <div className="absolute inset-0 z-20 grid place-items-center bg-slate-950/80">{status}</div>}
       <ReactFlow
@@ -277,9 +288,11 @@ export default function DiagramCanvas({ canvasId }: DiagramCanvasProps) {
         onConnect={onConnectWithSync}
         nodeTypes={nodeTypes}
         defaultEdgeOptions={defaultEdgeOptions}
+        fitViewOptions={{padding:0.2,maxZoom:1.12}}
+        minZoom={0.15}
         fitView
       >
-        <Background color="#334155" gap={20} size={1.5} variant={BackgroundVariant.Dots} />
+        <Background color="var(--dot)" gap={20} size={1.5} variant={BackgroundVariant.Dots} />
         <Controls />
         <MiniMap 
           nodeColor={(node) => {
