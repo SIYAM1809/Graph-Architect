@@ -17,7 +17,26 @@ Open [the demo](http://localhost:3000/demo). No database, account or AI key is n
 1. Choose **Review impact**. With Orders unavailable, Checkout and Inventory depend on it directly. Storefront depends on both and appears once.
 2. Switch to Inventory to see how the affected list changes. Arrows mean caller → dependency. The review checks reachability, isolated nodes, self-calls and shared dependencies. It cannot predict actual downtime.
 3. Double-click a component to edit code. **Simulate Flow** animates connections without running code.
-4. Download a text review for the selected outage, or **Export** a ZIP with diagram.json, general design checks and individual snippets. Treat shared snippets as untrusted input. The ZIP is a handoff, not a compiled app.
+4. Download a text review for the selected outage, or **Export** a ZIP with diagram.json, general design checks and individual snippets. Treat shared snippets as untrusted input. The ZIP also includes a local prototype in `prototype/` with default rates and fields.
+
+## Architecture review
+
+Open **Review impact** to explore the diagram. Download your custom prototype before closing the review or changing the diagram. The review inputs are temporary.
+
+- **Impact** ranks single-component outages by how many callers they affect. Follow the dependency paths to see why a caller appears.
+- **Budget** estimates a monthly total in USD. Replace the illustrative rates with your own costs for components, data transfer and fixed expenses. The app does not fetch provider prices.
+- **AI review** optionally runs three sequential calls to one local Ollama model. Two reviewers examine reliability and data flow, then a lead compares their findings. Check their suggestions before acting on them.
+- **Activity** keeps the latest 100 model attempts in tab memory without prompts. The count and 95th percentile latency exclude cancellations. Acceptance measures response format checks, not factual accuracy.
+- **Build** lets you customize each database table, preview the SQLite schema and select **Download prototype**. This ZIP includes architecture notes, your budget, completed reviewer findings, topology, SQL and a Node.js server. It excludes canvas snippets.
+
+Extract the Build ZIP and run `node server.mjs` from the extracted folder with Node.js 24. Visit [the local server](http://127.0.0.1:8787/) to find component IDs and record routes. To simulate an outage, restart with the `DOWN` environment variable set to a component ID. On PowerShell, for example, run the following commands if your database is c4.
+
+```powershell
+$env:DOWN = "c4"
+node server.mjs
+```
+
+Callers that require c4 should return HTTP 503. After stopping the server, run `Remove-Item Env:DOWN` to clear the simulation. Keep this unauthenticated prototype on your own machine and use sample data. It demonstrates dependency checks and SQLite reads and writes. You still need to implement your business logic and access controls.
 
 ## Workspace and editor
 

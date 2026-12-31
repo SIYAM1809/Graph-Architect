@@ -1,3 +1,4 @@
+import { measure } from './telemetry';
 import { context, starter, validate, type Plan } from './plan';
 
 type Graph = Parameters<typeof context>[0];
@@ -24,6 +25,8 @@ export async function propose(
   for (const provider of providers) {
     signal.throwIfAborted();
     const local = provider === 'Ollama';
+    const finish = measure('Copilot', provider);
+    let received = false;
     try {
       const headers = new Headers({ 'content-type': 'application/json' });
       if (!local) headers.set('authorization', 'Bearer ' + token);
@@ -49,11 +52,17 @@ export async function propose(
         },
       );
       if (!response.ok) throw Error();
+      received = true;
       const data = await response.json();
       const output = local ? data.response : data.result;
       if (typeof output !== 'string' || output.length > 20000) throw Error();
-      return { plan: validate(JSON.parse(output), graph), provider, failed };
+      const plan = validate(JSON.parse(output), graph);
+      finish('accepted');
+      return { plan, provider, failed };
     } catch {
+      finish(
+        signal.aborted ? 'cancelled' : received ? 'invalid' : 'unavailable',
+      );
       signal.throwIfAborted();
       failed.push(provider);
     }
