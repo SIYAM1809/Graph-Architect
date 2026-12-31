@@ -34,9 +34,10 @@ const defaultEdgeOptions = {
 
 interface DiagramCanvasProps {
   canvasId?: string;
+  blank?: boolean;
 }
 
-export default function DiagramCanvas({ canvasId }: DiagramCanvasProps) {
+export default function DiagramCanvas({ canvasId, blank }: DiagramCanvasProps) {
   const {
     nodes,
     edges,
@@ -118,7 +119,7 @@ export default function DiagramCanvas({ canvasId }: DiagramCanvasProps) {
     if (!canvasId) {
       useCanvasStore.setState({
         status: 'Demo · changes reset on reload',
-        ...sampleGraph(),
+        ...(blank ? {} : sampleGraph()),
       });
       const play = () => {
         setIsPlaying(true);
@@ -276,6 +277,7 @@ export default function DiagramCanvas({ canvasId }: DiagramCanvasProps) {
       window.removeEventListener('code-change-sync', handleCodeChangeSync);
     };
   }, [
+    blank,
     canvasId,
     setNodes,
     setEdges,

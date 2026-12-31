@@ -2,6 +2,12 @@
 
 Draw a system together, trace the impact of a failed service and hand off the diagram with its code snippets.
 
+## Present a design without writing code
+
+Choose **Start designing** at `/design` for a temporary canvas. Try **Food delivery → Preview design → Add to canvas**. Use **Quick tour** for help. In **Present**, simulate a Deliveries outage, then save a baseline. Exit and add a Redis cache with Copilot. Reopen **Present** to compare the two snapshots using example rates. Closing or reloading the canvas clears the baseline. A simulation follows the drawn links and does not monitor production services.
+
+The built-in summary works offline. **Explain with local AI** optionally sends component names, types and links to Ollama on this device. Under **Review impact → Build**, download the local prototype. Start its server, then run `node check-c1.mjs` in another terminal to check the first component and its dependencies.
+
 ## Try the sample
 
 Use Node.js 24 and run these commands from the repository root.
@@ -26,7 +32,7 @@ Open [the demo](http://localhost:3000/demo). No database, account or AI key is n
 
 1. Choose **Review impact**. With Orders unavailable, Checkout and Inventory depend on it directly. Storefront depends on both and appears once.
 2. Switch to Inventory to see how the affected list changes. Arrows mean caller → dependency. The review checks reachability, isolated nodes, self-calls and shared dependencies. It cannot predict actual downtime.
-3. Double-click a component to edit code. **Simulate Flow** animates connections without running code.
+3. Enable **Advanced code** and double-click a component to attach optional code. **Simulate Flow** animates connections without running code.
 4. Download a text review for the selected outage, or **Export** a ZIP with diagram.json, general design checks and individual snippets. Treat shared snippets as untrusted input. The ZIP also includes a local prototype in `prototype/` with default rates and fields.
 
 ## Architecture review
@@ -58,7 +64,7 @@ Drag a component from the palette onto the canvas or tap it to add one. On small
 
 Open **Copilot** on the demo or a shared canvas. For a first run without credentials, select **Offline templates only**, choose **Add a Redis cache**, then **Preview design**. Inspect the links and risk before choosing **Add to canvas**. Use **Review impact** to explore the new dependency.
 
-- Offline templates match keywords for a shop, three-tier web app, cache or task queue. Cache and queue templates use the first API or server on the canvas. These preset designs replace a pending proposal and do not interpret custom requirements.
+- Offline templates match keywords for food delivery, booking, a shop, three-tier web app, cache or task queue. Cache and queue templates use the first API or server on the canvas. These preset designs replace a pending proposal and do not interpret custom requirements.
 - Local mode tries Ollama on the browser device, then a matching preset. Use an installed local model. Enter follow-up instructions to revise a model draft before adding it. The previous draft and current topology provide context. There is no stored chat history.
 - Cloud fallback is opt-in. It tries Ollama, Groq, Gemini and finally a matching template, stopping at the first valid plan. A missing key, timeout, invalid graph or upstream error can trigger fallback. Check the provider shown on the preview. Hosted calls may incur charges.
 - Applying adds up to 16 components and 40 links in one revision. Existing components and snippets are preserved. The preview shows the proposed components and connections before insertion. Approving a shared change requires the updated Socket.IO server. If the canvas changes, generate a fresh draft.

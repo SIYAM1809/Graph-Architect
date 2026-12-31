@@ -151,6 +151,56 @@ export function starter(prompt: string, graph: Graph): Plan | null {
       graph,
     );
   }
+  if (/delivery|courier|rider/.test(s)) {
+    const rows = [
+      ['Client', 'Customer app', 'React'],
+      ['API', 'Dispatch', 'Node.js'],
+      ['Server', 'Restaurant', 'Order service'],
+      ['Server', 'Rider tracking', 'WebSocket'],
+      ['Database', 'Deliveries', 'PostgreSQL'],
+    ];
+    return validate(
+      {
+        components: rows.map(([type, name, technology]) => ({
+          type,
+          name,
+          technology,
+        })),
+        links: [
+          ['n0', 'n1'],
+          ['n1', 'n2'],
+          ['n1', 'n3'],
+          ['n2', 'n4'],
+          ['n3', 'n4'],
+        ],
+        rationale:
+          'Dispatch sends orders to the restaurant and coordinates rider updates. Both services use the same delivery records.',
+        risk: 'Test what customers see if the delivery database fails while a rider is on the way.',
+      },
+      graph,
+    );
+  }
+  if (/booking|appointment|reservation/.test(s)) {
+    return validate(
+      {
+        components: [
+          { name: 'Booking page', type: 'Client', technology: 'React' },
+          { name: 'Reservations', type: 'API', technology: 'FastAPI' },
+          { name: 'Availability', type: 'Database', technology: 'PostgreSQL' },
+          { name: 'Confirmation', type: 'Server', technology: 'Email service' },
+        ],
+        links: [
+          ['n0', 'n1'],
+          ['n1', 'n2'],
+          ['n1', 'n3'],
+        ],
+        rationale:
+          'The booking page requests a slot. Reservations checks availability and asks the confirmation service to send a receipt.',
+        risk: 'Test two customers requesting the same slot and confirm that retrying a failed email does not duplicate a reservation.',
+      },
+      graph,
+    );
+  }
   const shop = /shop|commerce|store|checkout/.test(s);
   if (!shop && !/web app|three.tier|crud/.test(s)) return null;
   const rows = [

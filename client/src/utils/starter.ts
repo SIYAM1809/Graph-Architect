@@ -63,6 +63,21 @@ app.listen(Number(process.env.PORT||8787),'127.0.0.1',()=>console.log('Listening
 
 // Keep user content in indented Markdown code blocks.
 const line = (s: string) => '    ' + s.replace(/[\r\n\u2028\u2029]/g, ' ');
+export function componentCheck(part: Topology[number]) {
+  const ids = [part.id, ...part.calls];
+  if (ids.some((id) => !/^c[0-9]+$/.test(id)))
+    throw Error('Invalid component ID');
+  return `// Start server.mjs in a separate terminal first.
+const port = Number(process.env.PORT || 8787);
+for (const id of ${JSON.stringify(ids)}) {
+  const response = await fetch('http://127.0.0.1:' + port + '/components/' + id);
+  const { component, blocked } = await response.json();
+  console.log(id, component.name, response.status, blocked);
+  if (!response.ok) process.exitCode = 1;
+}
+`;
+}
+
 export function starterFiles(
   parts: Topology,
   stores: ReturnType<typeof schema>,
@@ -162,6 +177,7 @@ export function starterFiles(
   const instructions = [
     '# Local architecture prototype',
     '',
+    'Once the server is running, use a second terminal to run node check-c1.mjs. Each check tests one component and its direct dependencies. A blocked route returns a nonzero exit code.',
     'Use Node.js 24. From this folder, run `node server.mjs`. Open http://127.0.0.1:8787/ to list routes. No install is required.',
     '',
     'This single local process models dependency availability and provides SQLite record storage. It omits authentication, production deployment and application-specific business rules. Do not expose it publicly. Canvas snippets are excluded.',
@@ -198,6 +214,9 @@ export function starterFiles(
     'See architecture.md for component IDs and assumptions.',
   ].join('\n');
   return {
+    ...Object.fromEntries(
+      parts.map((p) => ['check-' + p.id + '.mjs', componentCheck(p)]),
+    ),
     'README.md': instructions,
     'architecture.md': docs,
     'server.mjs': runtime,

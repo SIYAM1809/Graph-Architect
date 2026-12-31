@@ -887,3 +887,261 @@ a {
   background-color: #edf2ff;
   border-color: var(--blue);
 }
+
+.launch-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow: auto;
+  padding: 14px;
+  pointer-events: none;
+}
+.launch,
+.studio dialog:is(.ga-tour, .brief) {
+  margin: auto;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: 0 22px 70px var(--shadow);
+  padding: clamp(18px, 3vw, 38px);
+  width: min(590px, 100%);
+  pointer-events: auto;
+}
+.studio dialog:is(.ga-tour, .brief)::backdrop {
+  background: #030a1ac9;
+  backdrop-filter: blur(6px);
+}
+.studio .kicker {
+  font: 600 11px/1.6 monospace;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.studio :is(.launch h1, .ga-tour h2, .brief h2) {
+  font-size: clamp(24px, 3vw, 34px);
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+  font-weight: 700;
+  margin: 14px 0 10px;
+}
+.studio :is(.launch, .ga-tour, .narrative) p {
+  display: block;
+  line-height: 1.6;
+  color: var(--muted);
+  margin: 0 0 18px;
+  font-size: 15px;
+}
+.studio :is(.launch textarea, .brief input, .brief select) {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--dot);
+  border-radius: 12px;
+  background: var(--sheet);
+  color: var(--ink);
+  font: inherit;
+  padding: 12px;
+  margin: 10px 0 14px;
+  outline-color: var(--accent);
+}
+.launch textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+.samples,
+.start-actions {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.start-actions {
+  justify-content: space-between;
+  margin-top: 24px;
+}
+.studio :is(.launch, .brief, .ga-tour) button,
+.studio :is(.guide-trigger, .advanced-toggle) {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.studio .samples button {
+  font-size: 12px;
+  padding: 7px 10px;
+  border-radius: 22px;
+}
+.studio :is(.launch, .brief, .ga-tour) button:hover,
+.studio :is(.guide-trigger, .advanced-toggle):hover,
+.studio :is(.samples button, .advanced-toggle)[aria-pressed='true'] {
+  background: var(--badge);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.studio :is(.launch, .brief, .ga-tour) button.j-primary {
+  background: #4354e7;
+  color: white;
+}
+.studio .launch button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.studio :is(.launch, .narrative) small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 16px;
+  line-height: 1.6;
+}
+.studio :is(.guide-trigger, .advanced-toggle) {
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin: 0 3px 8px 0;
+}
+.studio dialog.brief {
+  padding: 0;
+  width: 96vw;
+  height: 92dvh;
+  overflow: hidden;
+}
+.brief header {
+  height: 66px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 22px;
+  border-bottom: 1px solid var(--line);
+}
+.brief header strong {
+  font-size: 18px;
+  letter-spacing: -0.04em;
+}
+.brief header button {
+  margin-left: auto;
+}
+.brief-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 350px;
+  height: calc(100% - 66px);
+}
+.screen {
+  background: var(--sheet);
+  min-height: 0;
+}
+.narrative {
+  padding: 24px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  border-left: 1px solid var(--line);
+}
+.studio .brief h2 {
+  font-size: 27px;
+}
+.narrative label,
+.narrative summary,
+.narrative caption {
+  font-weight: 600;
+}
+.narrative summary {
+  cursor: pointer;
+  margin: 16px 0;
+}
+.narrative table {
+  width: 100%;
+  font-size: 13px;
+  text-align: left;
+  margin: 12px 0;
+}
+.narrative caption {
+  text-align: left;
+  margin-bottom: 6px;
+  color: var(--accent);
+}
+.narrative :is(th, td) {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+.narrative button {
+  margin-right: 5px;
+}
+.brief .react-flow__node.slide-node {
+  width: 196px;
+  padding: 13px 10px;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--accent);
+  border-radius: 14px;
+  box-shadow: 0 6px 22px var(--shadow);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.slide-node svg {
+  display: inline;
+  margin-right: 7px;
+  color: var(--accent);
+  vertical-align: middle;
+}
+.slide-node small {
+  display: block;
+  font-size: 12px;
+  margin-top: 5px;
+  color: var(--muted);
+}
+.brief .slide-node.affected {
+  background: #fff0ca;
+  color: #794207;
+  border-color: #ecac45;
+}
+.brief .slide-node.offline {
+  background: #c03245;
+  color: white;
+  border-color: #ff7180;
+}
+.slide-node.affected :is(small, svg) {
+  color: inherit;
+}
+@media (max-width: 800px) {
+  .brief-body {
+    grid-template-columns: 100%;
+    grid-template-rows: 46% 54%;
+  }
+  .narrative {
+    padding: 14px;
+    border-top: 1px solid var(--line);
+  }
+  .brief header {
+    padding: 0 10px;
+    gap: 6px;
+  }
+  .brief header strong {
+    font-size: 14px;
+  }
+  .brief header .kicker {
+    display: none;
+  }
+  .studio .brief header button {
+    font-size: 11px;
+  }
+  .launch-wrap {
+    pointer-events: auto;
+    padding: 6px;
+  }
+  .studio .launch button {
+    padding: 7px;
+    font-size: 12px;
+  }
+  .studio .launch p {
+    font-size: 13px;
+  }
+  .studio :is(.guide-trigger, .advanced-toggle) {
+    margin: 0;
+  }
+}

@@ -56,6 +56,14 @@ export default function Guide() {
             Reloading resets the sample. Choose <b>Export</b> before leaving to
             keep a ZIP of your diagram, review and snippets.
           </p>
+          <p>
+            <Link href="/design">Start designing</Link> to try Food delivery.
+            Preview the template and add it to your canvas. Choose Present and
+            simulate a Deliveries outage. Save a baseline, exit and add a cache
+            with Copilot. Reopen Present to compare both designs at example
+            rates. The baseline lasts until you leave or reload the canvas.
+            Advanced code is optional.
+          </p>
           <h2 id="copilot">{topics.copilot}</h2>
           <p>
             Open Copilot and select <b>Offline templates only</b>. Try “Add a
@@ -80,6 +88,11 @@ export default function Guide() {
             a terminal in that folder and run
           </p>
           <pre>node server.mjs</pre>
+          <p>
+            In a second terminal in the same folder, run{' '}
+            <code>node check-c1.mjs</code> to check the first component and its
+            direct dependencies.
+          </p>
           <p>
             Visit <code>http://127.0.0.1:8787/</code> to list the routes. Use
             the included README for a sample record and an outage test. Keep the

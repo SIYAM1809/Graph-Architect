@@ -26,3 +26,11 @@ test('invalid, oversized and duplicate additions are rejected',()=>{
   assert.throws(()=>validate({...p,components:Array(17).fill(p.components[0])},graph));
   assert.throws(()=>validate({...p,risk:42},graph));
 });
+
+test('guided templates work on empty canvases',()=>{
+ for(const [request,count] of [['food delivery',5],['appointment booking',4]]){
+ const empty={nodes:[],edges:[]};
+ const plan=starter(request,empty);
+ assert.equal(materialize(plan,empty).nodes.length,count);
+ }
+});

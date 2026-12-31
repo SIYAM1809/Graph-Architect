@@ -20,7 +20,7 @@ import {
   type Graph,
   type Rates,
 } from '../../utils/analysis';
-import { starterFiles } from '../../utils/starter';
+import { starterFiles, componentCheck } from '../../utils/starter';
 import { panel } from '../../utils/agents';
 import {
   listen,
@@ -161,6 +161,8 @@ function Lab({ nodes, edges }: Graph) {
   } catch (e) {
     problem = (e as Error).message;
   }
+  const [check, setCheck] = useState('');
+  const selectedCheck = parts.find((p) => p.id === check) ?? parts[0];
   const files = () => starterFiles(parts, stores, cost, ranking, notes);
   async function download() {
     const zip = new JSZip();
@@ -373,6 +375,31 @@ function Lab({ nodes, edges }: Graph) {
           {tab === 'Build' && (
             <>
               <h3>Generate a local prototype</h3>
+              {selectedCheck && (
+                <details>
+                  <summary>Preview generated component checks</summary>
+                  <select
+                    aria-label="Component check"
+                    value={selectedCheck.id}
+                    onChange={(e) => setCheck(e.target.value)}
+                  >
+                    {parts.map((p) => (
+                      <option value={p.id} key={p.id}>
+                        {p.name} ({p.id})
+                      </option>
+                    ))}
+                  </select>
+                  <pre
+                    style={{
+                      whiteSpace: 'pre-wrap',
+                      overflowWrap: 'anywhere',
+                      fontSize: 12,
+                    }}
+                  >
+                    {componentCheck(selectedCheck)}
+                  </pre>
+                </details>
+              )}
               <p>
                 {parts.length} component routes ·{' '}
                 {parts.filter((p) => p.type === 'Database').length} record
