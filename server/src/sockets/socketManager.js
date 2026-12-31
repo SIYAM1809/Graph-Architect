@@ -8,7 +8,7 @@ const {
   serial,
   valid,
 } = require('../projects');
-const { session } = require('../auth');
+const { session, consumeTicket, liveSession } = require('../auth');
 
 function cleanNodes(nodes) {
   if (!Array.isArray(nodes) || nodes.length > 500) return null;
@@ -55,21 +55,29 @@ function cleanEdges(edges, nodes) {
 }
 module.exports = (io) => {
   io.on('connection', (socket) => {
-    let joining = false;
-    socket.on('join-canvas', async (id) => {
+    let joining = false,
+      sessionId;
+    socket.on('join-canvas', async (id, ticket) => {
       if (joining || socket.canvasId || !valid(id))
         return socket.emit('access-denied');
       joining = true;
       try {
         await serial(id, async () => {
-          const auth = await session(socket.request.headers);
+          // Older same-site clients omit the ticket. Explicit null means guest.
+          const auth =
+            ticket === undefined
+              ? await session(socket.request.headers)
+              : await consumeTicket(ticket, id);
+          if (ticket != null && !auth) return socket.emit('access-denied');
           const p = await Canvas.findOne({ canvasId: id })
             .select('-versions -invites')
             .lean();
           const access = role(p, auth?.user);
           if (!access || !socket.connected) return socket.emit('access-denied');
           if (auth) {
-            await socket.join('session:' + auth._id);
+            sessionId = auth._id;
+            await socket.join('session:' + sessionId);
+            if (!(await liveSession(sessionId))) return socket.disconnect(true);
             const timer = setTimeout(
               () => socket.disconnect(true),
               Math.max(0, auth.expires - Date.now()),
@@ -98,12 +106,10 @@ module.exports = (io) => {
         Number.isFinite(position?.x) &&
         Number.isFinite(position?.y)
       )
-        socket
-          .to(room(socket.canvasId))
-          .volatile.emit('cursor-update', {
-            userId: socket.id,
-            position: { x: position.x, y: position.y },
-          });
+        socket.to(room(socket.canvasId)).volatile.emit('cursor-update', {
+          userId: socket.id,
+          position: { x: position.x, y: position.y },
+        });
     });
     for (const event of [
       'nodes-change',
@@ -123,7 +129,7 @@ module.exports = (io) => {
             if (!socket.connected || !socket.rooms.has(room(id)))
               return done(false);
             const [auth, p] = await Promise.all([
-              session(socket.request.headers),
+              liveSession(sessionId),
               Canvas.findOne({ canvasId: id })
                 .select('-versions -invites')
                 .lean(),

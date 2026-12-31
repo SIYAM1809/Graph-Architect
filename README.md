@@ -81,10 +81,23 @@ Run MongoDB, use Node 24 and install dependencies in both client and server. Cop
 
 | Provider | Local callback | Server variables |
 |---|---|---|
-| Google | `http://localhost:5000/account/google/callback` | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` |
-| GitHub | `http://localhost:5000/account/github/callback` | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` |
+| Google | `http://localhost:3000/account/google/callback` | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` |
+| GitHub | `http://localhost:3000/account/github/callback` | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` |
 
-For deployment, use same-site HTTPS origins such as app.example.com and api.example.com. Set `CLIENT_ORIGIN` to the frontend origin. Use the API origin for `API_ORIGIN`, the callback URLs and the client's build-time `NEXT_PUBLIC_SOCKET_URL`. Do not include trailing slashes. The API uses a seven-day HttpOnly SameSite=Lax session cookie. Unrelated hosting domains will not share this cookie for API requests.
+### Vercel and Render setup
+
+Register the deployed frontend as the OAuth return host. Use separate registrations for local development and production. Use these exact production callbacks for the current Vercel domain.
+
+| Provider | Application type | Authorized callback |
+|---|---|---|
+| GitHub | OAuth app | `https://graph-architect.vercel.app/account/github/callback` |
+| Google | Web application | `https://graph-architect.vercel.app/account/google/callback` |
+
+1. On Render, set `CLIENT_ORIGIN=https://graph-architect.vercel.app`, `API_ORIGIN` to the public HTTPS service origin and `NODE_ENV=production`. Keep `MONGODB_URI` and both pairs of provider credentials on Render only. Use the public service URL, not a dashboard link. Omit trailing slashes.
+2. Set `NEXT_PUBLIC_SOCKET_URL` on Vercel to the same public service origin as `API_ORIGIN`. Build from `client`. Deploy the server before the frontend. Avoid preview domains for production login.
+3. Open `/workspace` and confirm both providers appear. Use a test account allowed by the Google consent configuration. Sign in, create a private project and reload. In another profile, sign in with the other provider and accept an editor invite. Edit from both browsers, reload, then sign out and confirm private access ends.
+
+The Next.js account route forwards only the application cookies to the configured API. The browser keeps its seven-day HttpOnly session on the frontend host. Socket.IO connects directly to the API with a single-use ticket scoped to one canvas and valid for 30 seconds. Reconnection obtains a new ticket. A ticket does not grant project membership. The server rechecks the underlying session and project role on writes. Existing direct API clients can still use the same-site cookie flow.
 
 ### Access and history
 

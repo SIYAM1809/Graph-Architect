@@ -2,7 +2,8 @@
 import { useState, useEffect } from 'react';
 import { Boxes, ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
-import { account, apiOrigin } from '../utils/account';
+import { useRouter } from 'next/navigation';
+import { account } from '../utils/account';
 
 type Profile = {
   user: null | { id: string; name: string };
@@ -10,6 +11,7 @@ type Profile = {
 };
 type Project = { id: string; title: string; role: string; visibility: string };
 export default function Projects() {
+  const router = useRouter();
   const [profile, setProfile] = useState<Profile>();
   const [list, setList] = useState<Project[]>([]);
   const [query, setQuery] = useState('');
@@ -71,11 +73,11 @@ export default function Projects() {
       const result = await account<{ id: string }>(action, data);
       if (action === 'logout') {
         forget();
-        location.assign('/workspace');
+        location.reload();
         return;
       }
       if (action === 'projects/accept') forget();
-      location.assign('/canvas/' + result.id);
+      router.push('/canvas/' + result.id);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Please retry.');
       setBusy(false);
@@ -125,7 +127,7 @@ export default function Projects() {
               <a
                 className="action"
                 key={provider}
-                href={apiOrigin() + '/account/' + provider + '/login'}
+                href={'/account/' + provider + '/login'}
               >
                 Continue with {provider === 'google' ? 'Google' : 'GitHub'}
               </a>

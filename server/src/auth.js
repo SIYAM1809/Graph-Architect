@@ -28,6 +28,15 @@ const Session = mongoose.model(
     expires: { type: Date, expires: 0 },
   }),
 );
+const Ticket = mongoose.model(
+  'SocketTicket',
+  new mongoose.Schema({
+    _id: String,
+    sessionId: String,
+    canvasId: String,
+    expires: { type: Date, expires: 0 },
+  }),
+);
 const Flow = mongoose.model(
   'LoginFlow',
   new mongoose.Schema({
@@ -52,7 +61,7 @@ const providers = {
     scope: 'openid profile',
   },
 };
-function configured(name) {
+function configured(name, relay = false) {
   if (!Object.hasOwn(providers, name)) return;
   const key = name.toUpperCase();
   const id = process.env[key + '_CLIENT_ID'],
@@ -62,14 +71,27 @@ function configured(name) {
       ...providers[name],
       id,
       clientSecret,
-      callback: api + '/account/' + name + '/callback',
+      callback: (relay ? origin : api) + '/account/' + name + '/callback',
     };
 }
 async function session(headers) {
   const token = parse(headers.cookie || '')[cookie];
   if (!token) return null;
+  return liveSession(hash(token));
+}
+async function consumeTicket(ticket, canvasId) {
+  if (typeof ticket !== 'string' || !/^[\w-]{43}$/.test(ticket)) return null;
+  const item = await Ticket.findOneAndDelete({
+    _id: hash(ticket),
+    canvasId,
+    expires: { $gt: new Date() },
+  });
+  return item ? liveSession(item.sessionId) : null;
+}
+async function liveSession(id) {
+  if (!id) return null;
   return Session.findOne({
-    _id: hash(token),
+    _id: id,
     expires: { $gt: new Date() },
   }).lean();
 }
@@ -95,8 +117,22 @@ function accounts(io) {
     const user = req.auth ? await User.findById(req.auth.user).lean() : null;
     res.json({
       user: user ? { id: user._id, name: user.name } : null,
-      providers: Object.keys(providers).filter(configured),
+      providers: Object.keys(providers).filter((name) => configured(name)),
     });
+  });
+  router.post('/socket-ticket', async (req, res) => {
+    const canvasId = req.body?.canvasId;
+    if (typeof canvasId !== 'string' || !/^[\w-]{1,100}$/.test(canvasId))
+      return res.sendStatus(400);
+    if (!req.auth) return res.json({ ticket: null });
+    const ticket = secret();
+    await Ticket.create({
+      _id: hash(ticket),
+      canvasId,
+      sessionId: req.auth._id,
+      expires: Date.now() + 30000,
+    });
+    res.json({ ticket });
   });
   async function logout(req, res) {
     if (req.auth) {
@@ -111,7 +147,7 @@ function accounts(io) {
   });
   router.get('/:provider/login', async (req, res) => {
     const provider = req.params.provider,
-      p = configured(provider);
+      p = configured(provider, req.get('X-Graph-Relay') === '1');
     if (!p) return res.sendStatus(404);
     const state = secret(),
       binding = secret(),
@@ -137,7 +173,7 @@ function accounts(io) {
   });
   router.get('/:provider/callback', async (req, res) => {
     const provider = req.params.provider,
-      p = configured(provider);
+      p = configured(provider, req.get('X-Graph-Relay') === '1');
     const { state, code } = req.query,
       binding = parse(req.headers.cookie || '')[cookie + '-login'];
     const fail = () => res.redirect(origin + '/workspace?login=failed');
@@ -202,4 +238,14 @@ function accounts(io) {
   });
   return router;
 }
-module.exports = { origin, accounts, session, hash, secret, User, Session };
+module.exports = {
+  origin,
+  accounts,
+  session,
+  consumeTicket,
+  liveSession,
+  hash,
+  secret,
+  User,
+  Session,
+};

@@ -16,7 +16,7 @@ import io, { Socket } from 'socket.io-client';
 import type { ReactFlowInstance } from 'reactflow';
 import type { materialize } from '../../utils/plan';
 import { createNode, parts } from './palette';
-import { apiOrigin } from '../../utils/account';
+import { account, apiOrigin } from '../../utils/account';
 import { sampleGraph } from '../../utils/shop';
 import CustomNode from './CustomNode';
 
@@ -137,7 +137,7 @@ export default function DiagramCanvas({ canvasId }: DiagramCanvasProps) {
       };
     }
     revisionRef.current = -1;
-    const newSocket = io(apiOrigin(), { withCredentials: true });
+    const newSocket = io(apiOrigin(), { withCredentials: false });
     connection.current = newSocket;
     const reset = (status: string) => {
       revisionRef.current = -1;
@@ -159,8 +159,19 @@ export default function DiagramCanvas({ canvasId }: DiagramCanvasProps) {
       newSocket.disconnect();
       newSocket.connect();
     });
-    newSocket.on('connect', () => {
-      newSocket.emit('join-canvas', canvasId);
+    newSocket.on('connect', async () => {
+      const connectionId = newSocket.id;
+      try {
+        const { ticket } = await account<{ ticket: string | null }>(
+          'socket-ticket',
+          { canvasId },
+        );
+        if (newSocket.connected && newSocket.id === connectionId)
+          newSocket.emit('join-canvas', canvasId, ticket);
+      } catch {
+        if (newSocket.connected && newSocket.id === connectionId)
+          reset('Project server unavailable');
+      }
     });
 
     newSocket.on('canvas-state', (state) => {
